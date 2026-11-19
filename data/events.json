@@ -301,6 +301,25 @@
       { "text": "继续隐瞒", "effects": {"chinese_teacher": -10.0, "classmate_favor": 5.0, "reputation": -5.0} }
     ]
   },
+  "e_showdown": {
+    "pool": "discipline",
+    "allowed_slots": ["class_pm", "after_school"],
+    "title": "楼梯口的对峙",
+    "desc": "你在楼梯口被人拦住，对方说今天这事必须讲清楚，摆明了不服你的管理。",
+    "options": [
+      {
+        "text": "跟他辩到底",
+        "effects": {"reputation": 2.0},
+        "battle": {
+          "title": "楼梯口的对峙",
+          "enemy_job": "纪律委员",
+          "flavor": "对方抱着胳膊：今天这事，得讲清楚。",
+          "choice_time_limit": 10.0
+        }
+      },
+      { "text": "退一步算了", "effects": {"classmate_favor": -3.0, "reputation": -5.0} }
+    ]
+  },
   "e_resentment_payback": {
     "allowed_slots": ["break", "after_school"],
     "title": "事后算账",

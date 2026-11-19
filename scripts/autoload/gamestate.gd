@@ -20,6 +20,9 @@ var flags = []
 ## 当前正在播放的事件数据（来自 events.json 的原始字典），供 UI / Dialogic 读取
 var current_event_data := {}
 
+## 是否有立场对决（战斗）正在进行。战斗期间主场景的 Dialogic 回调要全部让路
+var battle_active := false
+
 ## 推进一个时段：先记下当前时段有多长（给 Buff 用），再往后挪一格
 func advance_time():
 	var elapsed_hours: float = EventManager.get_slot_hours(current_slot)

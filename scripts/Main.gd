@@ -10,6 +10,9 @@ const TIP_SLOT_DONE := "本时段结束"
 const HINT_NEXT_SLOT := "点击下方「跳过空余时间」进入下一时段"
 ## 启动时如果存在存档，自动接着上次玩。想看全新开局就点「重新开始」
 const AUTO_LOAD_ON_START := true
+## 立场对决（战斗）场景。对决以覆盖层的形式挂在本场景上面，
+## 这样教室、HUD 都还在，Dialogic 的选项层也画在它上面
+const BATTLE_SCENE := preload("res://scenes/Battle.tscn")
 
 @onready var time_label: Label = $HUDContainer/HUD/TimeLabel
 @onready var stats_label: Label = $HUDContainer/HUD/StatsLabel
@@ -33,6 +36,8 @@ var _options: Array = []
 var _chosen_index: int = -1
 ## 是否正在事件对话中（防止重复结算 / 重复推进时间）
 var _in_event := false
+## 当前的战斗覆盖层（null = 没在战斗）
+var _battle: Control = null
 
 
 func _ready() -> void:
@@ -44,6 +49,7 @@ func _ready() -> void:
 	# 开发者菜单默认收起，点「菜单」按钮切换显示
 	dev_panel.hide()
 	menu_btn.pressed.connect(_on_menu_pressed)
+	_create_dev_battle_button()
 	# Dialogic 的选择子系统：玩家点下选项时告诉我们点的是第几个按钮
 	Dialogic.Choices.choice_selected.connect(_on_choice_selected)
 	# 时间线结束（含 [end_timeline]）时推进游戏时间
@@ -143,6 +149,9 @@ func _escape_choice(raw: String) -> String:
 
 ## 玩家点了某个选项。Dialogic 的 button_index 从 1 开始，正好对应 options 的下标 + 1
 func _on_choice_selected(info: Dictionary) -> void:
+	# 战斗里也用 Dialogic 选招，那些选择归 Battle 管，主场景不要抢
+	if GameState.battle_active:
+		return
 	var index: int = int(info.get("button_index", 0)) - 1
 	if index < 0 or index >= _options.size():
 		push_warning("[Main] 选项下标越界，忽略：%s" % str(info))
@@ -157,9 +166,14 @@ func _on_choice_selected(info: Dictionary) -> void:
 func _on_timeline_ended() -> void:
 	if not _in_event:
 		return
+	# 战斗里 Dialogic 的每回合时间线也会结束，那不是事件结束
+	if GameState.battle_active:
+		return
 
+	var chosen: Dictionary = {}
 	if _chosen_index >= 0 and _chosen_index < _options.size():
-		EventManager.execute_option(_options[_chosen_index])
+		chosen = _options[_chosen_index]
+		EventManager.execute_option(chosen)
 	else:
 		push_warning("[Main] 事件结束但没有拿到玩家选择，本时段不作结算")
 
@@ -171,6 +185,11 @@ func _on_timeline_ended() -> void:
 	lobby.interaction_enabled = true
 
 	_refresh_hud()
+	# 选项里带 "battle" 就进入立场对决（对决结束后玩家再点「跳过空余时间」）
+	if not chosen.is_empty() and chosen.has("battle"):
+		start_battle(_build_battle_config(chosen["battle"]))
+		return
+
 	_show_idle_tip(TIP_SLOT_DONE)
 	print("[Main] 本时段结束，等待玩家进入下一时段")
 
@@ -192,7 +211,7 @@ func _show_idle_tip(headline: String) -> void:
 ## 现在只给一句可见反馈；等 NPC 闲聊的 JSON 事件做好了，把这里换成
 ## EventManager.queue_forced_event(...) + _play_current_event() 就行。
 func _on_npc_interaction(npc_data: Dictionary) -> void:
-	if _in_event:
+	if _in_event or GameState.battle_active:
 		return
 	var npc_name: String = str(npc_data.get("name", "同学"))
 	tips_label.text = "「%s」：班长，有事吗？" % npc_name
@@ -202,12 +221,114 @@ func _on_npc_interaction(npc_data: Dictionary) -> void:
 #endregion
 
 
+#region 立场对决（战斗）
+################################################################################
+
+## 开始一场立场对决。config 见 Battle.gd 的 start() 注释；
+## 只传 {"enemy": {"name": "...", "job": "纪律委员"}} 也能打。
+func start_battle(config: Dictionary = {}) -> void:
+	if _battle != null or GameState.battle_active:
+		push_warning("[Main] 已经有一场对决在进行，忽略新的开始请求")
+		return
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	_battle.battle_finished.connect(_on_battle_finished)
+	# 对决期间不让点同学、不让推进时段
+	lobby.interaction_enabled = false
+	next_btn.disabled = true
+	tips_label.hide()
+	_battle.start(config)
+	print("[Main] 开始立场对决：%s" % str(config.get("title", "立场对决")))
+
+
+## 把事件里写的 "battle" 字段补全成一场对决的参数
+func _build_battle_config(battle_data) -> Dictionary:
+	var data: Dictionary = battle_data if battle_data is Dictionary else {}
+	var config := data.duplicate(true)
+	config.erase("battle")
+
+	# 玩家这一侧：职位取 GameState.current_position（开局是「组长」）
+	if not config.has("player"):
+		config["player"] = {
+			"name": "你",
+			"job": GameState.current_position,
+		}
+
+	# 对手这一侧：没写就按 enemy_job 去班里找一个真同学，找不到就随机挑
+	if not config.has("enemy"):
+		var enemy_job := str(data.get("enemy_job", ""))
+		config["enemy"] = _pick_enemy(enemy_job)
+
+	if not config.has("title"):
+		config["title"] = "立场对决"
+	return config
+
+
+## 从班里挑一个对手：优先职位匹配，没有就用随机同学
+func _pick_enemy(job: String) -> Dictionary:
+	var candidates := []
+	for npc_id in GameState.npcs:
+		var npc: Dictionary = GameState.npcs[npc_id]
+		if job == "" or str(npc.get("job", "")) == job:
+			candidates.append(npc)
+	if candidates.is_empty():
+		candidates = GameState.npcs.values()
+
+	if candidates.is_empty():
+		return {"name": "隔壁班的同学", "job": job if job != "" else "平民"}
+
+	var npc: Dictionary = candidates.pick_random()
+	return {
+		"name": str(npc.get("name", "对手")),
+		"job": str(npc.get("job", job)),
+	}
+
+
+func _on_battle_finished(result: Dictionary) -> void:
+	print("[Main] 对决结束：%s（%s）" % [str(result.get("winner", "")), str(result.get("end_reason", ""))])
+	_battle = null
+	GameState.battle_active = false
+	lobby.interaction_enabled = true
+	next_btn.disabled = false
+	_refresh_hud()
+	_show_idle_tip("对决结束：%s" % str(result.get("end_reason", "")))
+	# 结算后的数值要立刻落盘
+	SaveManager.save_game()
+
+
+## 开发者面板里的「练习对决」按钮：用来单独测试战斗，不用等事件
+func _on_dev_battle_pressed() -> void:
+	var jobs := ["纪律委员", "学习委员", "语文组长", "大班长", "平民"]
+	var job: String = jobs.pick_random()
+	start_battle({
+		"title": "练习对决",
+		"enemy_job": job,
+		"flavor": "你拦住了 %s，气氛一下紧张起来。" % job,
+	})
+
+
+## 在开发者面板里补一个测试战斗用的按钮（挂在重新开始按钮下面）
+func _create_dev_battle_button() -> void:
+	if dev_panel == null:
+		return
+	var btn := Button.new()
+	btn.name = "BattleBtn"
+	btn.text = "练习对决"
+	btn.add_theme_font_size_override("font_size", 32)
+	btn.position = Vector2(208, 280)
+	btn.size = Vector2(260, 58)
+	btn.pressed.connect(_on_dev_battle_pressed)
+	dev_panel.add_child(btn)
+
+#endregion
+
+
 #region HUD
 ################################################################################
 
 func _on_next_pressed() -> void:
 	# 正在事件里时，按钮不干活：推进对话请直接点屏幕（Dialogic 默认就是点击/空格继续）
-	if _in_event:
+	if _in_event or GameState.battle_active:
 		return
 	GameState.advance_time()
 	lobby.refresh_background()
@@ -225,7 +346,7 @@ func _on_menu_pressed() -> void:
 
 ## 清档重开
 func _on_restart_pressed() -> void:
-	if _in_event:
+	if _in_event or GameState.battle_active:
 		_show_idle_tip("事件进行中，请先播完再重新开始")
 		tips_label.show()
 		return

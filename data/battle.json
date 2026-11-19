@@ -1,0 +1,65 @@
+{
+  "_comment": "战斗（立场对决）数据表。规则层在 scripts/system/battle_core.gd 里，只读这份数据，方便后续调参。",
+  "initial_hp": 5.0,
+  "max_rounds": 3,
+  "choice_time_limit": 10.0,
+  "timeout_strategy": "",
+  "base_damage": 1.0,
+  "counter_bonus": 1.0,
+  "discipline_bonus": 1.0,
+  "leader_heal": 0.5,
+  "monitor_bonus": 1.0,
+
+  "strategies": [
+    { "id": "reason",   "name": "讲道理", "beats": "pressure", "desc": "克制「施压」" },
+    { "id": "pressure", "name": "施压",   "beats": "lure",     "desc": "克制「拉拢」" },
+    { "id": "lure",     "name": "拉拢",   "beats": "reason",   "desc": "克制「讲道理」" }
+  ],
+
+  "job_skills": {
+    "纪律委员": "discipline",
+    "学习委员": "study",
+    "组长": "leader",
+    "语文组长": "leader",
+    "数学组长": "leader",
+    "大班长": "monitor"
+  },
+
+  "skills": {
+    "discipline": {
+      "name": "咄咄逼人",
+      "desc": "己方出「施压」并获胜或平局时，额外扣对方 1 点立场值"
+    },
+    "study": {
+      "name": "以理服人",
+      "desc": "己方出「讲道理」时不会被任何策略克制，最多打平"
+    },
+    "leader": {
+      "name": "笼络人心",
+      "desc": "己方出「拉拢」后，每次出招后自身恢复 0.5 点立场值（不超过上限）"
+    },
+    "monitor": {
+      "name": "班长光环",
+      "desc": "开局立场值 +1（上限也提到 6 点）"
+    }
+  },
+
+  "ai_weights": {
+    "纪律委员": { "reason": 0.2, "pressure": 0.6, "lure": 0.2 },
+    "学习委员": { "reason": 0.6, "pressure": 0.2, "lure": 0.2 },
+    "语文组长": { "reason": 0.2, "pressure": 0.2, "lure": 0.6 },
+    "数学组长": { "reason": 0.2, "pressure": 0.2, "lure": 0.6 },
+    "大班长":   { "reason": 0.34, "pressure": 0.33, "lure": 0.33 }
+  },
+  "ai_default_weights": { "reason": 0.34, "pressure": 0.33, "lure": 0.33 },
+
+  "win_effects": { "reputation": 3.0, "classmate_favor": 2.0 },
+  "lose_effects": { "reputation": -5.0, "classmate_favor": -3.0 },
+  "draw_effects": {},
+
+  "result_text": {
+    "player": "你赢了，对方退了一步",
+    "enemy": "你输了，立场彻底站不住脚",
+    "draw": "不分胜负，各退半步"
+  }
+}
