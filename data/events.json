@@ -1,0 +1,407 @@
+{
+  "e_chinese_morning": {
+    "pool": "daily_school",
+    "allowed_slots": ["early_read"],
+    "title": "早读课的危机",
+    "desc": "挚友 {friend_name} 疯狂抄你的作业，而语文老师正朝着这边走来……",
+    "options": [
+      {
+        "text": "帮他打掩护",
+        "effects": {"classmate_favor": 15.0, "chinese_teacher": -5.0},
+        "buffs": [
+          {"buff_id": "buff_suspicious", "duration_hours": 12, "trigger_on_expire": "e_conflict_teacher_check"}
+        ]
+      },
+      {
+        "text": "装作没看见",
+        "effects": {"classmate_favor": -10.0, "grade": 5.0}
+      }
+    ]
+  },
+  "e_normal_day": {
+    "is_fallback": true,
+    "title": "平静的一天",
+    "desc": "现在无事发生，安心上课。",
+    "options": [
+      {
+        "text": "好好学习",
+        "effects": {"grade": 2.0}
+      }
+    ]
+  },
+
+  "e_borrow_notes": {
+    "pool": "daily_school",
+    "allowed_slots": ["break"],
+    "title": "课间借笔记",
+    "desc": "{friend_name} 跑过来要抄你上一节的笔记，说下节课就要交。",
+    "options": [
+      { "text": "借给他", "effects": {"classmate_favor": 8.0, "grade": -3.0} },
+      { "text": "说没写", "effects": {"classmate_favor": -5.0, "grade": 5.0} }
+    ]
+  },
+  "e_copy_homework": {
+    "pool": "daily_school",
+    "allowed_slots": ["class_am", "class_pm"],
+    "title": "抄作业被抓",
+    "desc": "语文老师从后门进来，正好看见 {friend_name} 在抄你的作业本。",
+    "options": [
+      {
+        "text": "帮他遮掩",
+        "effects": {"classmate_favor": 10.0, "chinese_teacher": -5.0},
+        "buffs": [
+          {"buff_id": "buff_loyalty_doubt", "duration_hours": 12, "trigger_on_expire": "e_conflict_teacher_check"}
+        ]
+      },
+      { "text": "实话实说", "effects": {"chinese_teacher": 10.0, "classmate_favor": -15.0} }
+    ]
+  },
+  "e_lost_notebook": {
+    "pool": "daily_school",
+    "allowed_slots": ["class_am"],
+    "title": "作业本丢了",
+    "desc": "{friend_name} 的作业本不见了，急得团团转，问你能不能先借他一本。",
+    "options": [
+      { "text": "借自己的给他", "effects": {"classmate_favor": 8.0, "grade": -5.0} },
+      { "text": "让他自己找", "effects": {"classmate_favor": -5.0, "grade": 3.0} }
+    ]
+  },
+  "e_class_question": {
+    "pool": "daily_school",
+    "allowed_slots": ["class_am", "class_pm"],
+    "title": "课堂提问",
+    "desc": "老师突然点你回答问题，你其实没完全听懂。",
+    "options": [
+      { "text": "硬着头皮答", "effects": {"grade": 3.0, "reputation": 5.0, "classmate_favor": -5.0} },
+      { "text": "老实说不会", "effects": {"grade": -3.0, "classmate_favor": 3.0} }
+    ]
+  },
+  "e_group_project": {
+    "pool": "daily_school",
+    "allowed_slots": ["class_pm"],
+    "title": "小组作业分工",
+    "desc": "小组作业没人愿意多干，几个人都看着你。",
+    "options": [
+      { "text": "自己全包", "effects": {"grade": 8.0, "classmate_favor": -5.0, "reputation": -3.0} },
+      { "text": "强行分工", "effects": {"classmate_favor": 8.0, "grade": 3.0, "reputation": 5.0} },
+      { "text": "一起摆烂", "effects": {"grade": -5.0, "classmate_favor": -5.0} }
+    ]
+  },
+
+  "e_talking_in_class": {
+    "pool": "discipline",
+    "allowed_slots": ["class_am", "class_pm"],
+    "title": "上课说话",
+    "desc": "后排两个同学一直在聊天，老师已经开始皱眉。",
+    "options": [
+      { "text": "出声制止", "effects": {"chinese_teacher": 5.0, "classmate_favor": -8.0} },
+      { "text": "跟着聊两句", "effects": {"classmate_favor": 8.0, "chinese_teacher": -5.0} }
+    ]
+  },
+  "e_late": {
+    "pool": "discipline",
+    "allowed_slots": ["morning", "early_read"],
+    "title": "迟到",
+    "desc": "你到教室时早读已经开始，老师站在门口。",
+    "options": [
+      { "text": "悄悄溜进去", "effects": {"reputation": 3.0, "chinese_teacher": -5.0} },
+      { "text": "老实报告", "effects": {"chinese_teacher": 5.0, "reputation": -3.0} }
+    ]
+  },
+  "e_duty_escape": {
+    "pool": "discipline",
+    "allowed_slots": ["after_school"],
+    "title": "值日跑路",
+    "desc": "轮到你和小明值日，他背起书包就跑了。",
+    "options": [
+      { "text": "替他做完", "effects": {"classmate_favor": 10.0, "grade": -3.0} },
+      { "text": "报告老师", "effects": {"chinese_teacher": 8.0, "classmate_favor": -10.0} }
+    ]
+  },
+  "e_phone_confiscated": {
+    "pool": "discipline",
+    "allowed_slots": ["class_am", "class_pm"],
+    "title": "手机被收",
+    "desc": "{friend_name} 的手机被老师收了，他求你帮忙说情。",
+    "options": [
+      { "text": "帮他说情", "effects": {"classmate_favor": 10.0, "chinese_teacher": -5.0} },
+      { "text": "不掺和", "effects": {"classmate_favor": -5.0, "chinese_teacher": 3.0} }
+    ]
+  },
+
+  "e_friend_help": {
+    "pool": "social",
+    "allowed_slots": ["break", "after_school"],
+    "title": "挚友求助",
+    "desc": "{friend_name} 低声说：这次真不能让我爸知道，你帮我瞒一下。",
+    "options": [
+      {
+        "text": "帮他瞒下来",
+        "effects": {"classmate_favor": 12.0, "chinese_teacher": -8.0},
+        "add_flags": ["covered_friend"],
+        "buffs": [
+          {"buff_id": "buff_loyalty_doubt", "duration_hours": 24, "trigger_on_expire": "e_conflict_teacher_check"}
+        ]
+      },
+      { "text": "劝他坦白", "effects": {"classmate_favor": -5.0, "chinese_teacher": 8.0, "reputation": 5.0} }
+    ]
+  },
+  "e_clique_invite": {
+    "pool": "social",
+    "allowed_slots": ["break", "after_school"],
+    "title": "小团体",
+    "desc": "班里几个活跃的同学叫你中午一起吃饭，说以后有事互相照应。",
+    "options": [
+      { "text": "加入他们", "effects": {"classmate_favor": 10.0, "reputation": -5.0} },
+      { "text": "保持距离", "effects": {"classmate_favor": -8.0, "reputation": 5.0} }
+    ]
+  },
+  "e_rumor": {
+    "pool": "social",
+    "allowed_slots": ["break"],
+    "title": "谣言传播",
+    "desc": "有人在传你和隔壁班某人的八卦，越传越离谱。",
+    "options": [
+      { "text": "跟着传两句", "effects": {"classmate_favor": 5.0, "reputation": -10.0} },
+      { "text": "当场制止", "effects": {"reputation": 8.0, "classmate_favor": -5.0} }
+    ]
+  },
+  "e_borrow_money": {
+    "pool": "social",
+    "allowed_slots": ["break", "after_school"],
+    "title": "朋友借钱",
+    "desc": "{friend_name} 说急用，想跟你借二十块，下周还。",
+    "options": [
+      { "text": "借给他", "effects": {"classmate_favor": 8.0, "grade": -3.0} },
+      { "text": "说没带", "effects": {"classmate_favor": -10.0, "grade": 3.0} }
+    ]
+  },
+  "e_choose_side": {
+    "pool": "social",
+    "allowed_slots": ["break", "after_school"],
+    "title": "选哪个？",
+    "desc": "两个同学闹翻了，都来问你站哪边。",
+    "options": [
+      {
+        "text": "站A这边",
+        "effects": {"classmate_favor": 5.0, "reputation": 3.0},
+        "buffs": [
+          {"buff_id": "buff_resentment", "duration_hours": 36, "trigger_on_expire": "e_resentment_payback"}
+        ]
+      },
+      {
+        "text": "站B这边",
+        "effects": {"classmate_favor": -5.0, "reputation": 3.0},
+        "buffs": [
+          {"buff_id": "buff_resentment", "duration_hours": 36, "trigger_on_expire": "e_resentment_payback"}
+        ]
+      },
+      { "text": "和稀泥", "effects": {"classmate_favor": -8.0, "reputation": -5.0} }
+    ]
+  },
+
+  "e_collect_homework": {
+    "pool": "teacher",
+    "allowed_slots": ["early_read"],
+    "title": "收作业为难",
+    "desc": "语文老师让你收作业，有三个人没写，求你通融。",
+    "options": [
+      { "text": "帮他们瞒", "effects": {"classmate_favor": 8.0, "chinese_teacher": -5.0} },
+      { "text": "如实上报", "effects": {"chinese_teacher": 8.0, "classmate_favor": -10.0} }
+    ]
+  },
+  "e_class_fund": {
+    "pool": "teacher",
+    "allowed_slots": ["after_school"],
+    "title": "班费管理",
+    "desc": "班费还剩一点，有人提议先拿去聚个餐，也有人要求公示账目。",
+    "options": [
+      { "text": "先垫上聚餐", "effects": {"classmate_favor": 10.0, "grade": -5.0} },
+      { "text": "挨个催缴", "effects": {"classmate_favor": -8.0, "chinese_teacher": 5.0} },
+      { "text": "记账公示", "effects": {"reputation": 8.0, "classmate_favor": 3.0} }
+    ]
+  },
+  "e_teacher_favoritism": {
+    "pool": "teacher",
+    "allowed_slots": ["class_am", "class_pm"],
+    "title": "老师偏袒",
+    "desc": "老师明显更照顾成绩好的同学，后排有人小声抱怨。",
+    "options": [
+      { "text": "忍着不说", "effects": {"classmate_favor": 5.0, "reputation": -3.0} },
+      { "text": "当众提意见", "effects": {"chinese_teacher": -8.0, "classmate_favor": 10.0, "reputation": 8.0} },
+      { "text": "私下反映", "effects": {"chinese_teacher": 3.0, "reputation": 5.0} }
+    ]
+  },
+
+  "e_night_gaming": {
+    "pool": "family",
+    "allowed_slots": ["evening"],
+    "title": "熬夜打游戏",
+    "desc": "作业还没写完，朋友已经在线等你了。",
+    "options": [
+      {
+        "text": "先玩两把",
+        "effects": {"classmate_favor": 8.0, "grade": -8.0},
+        "buffs": [
+          {"buff_id": "buff_fatigue", "duration_hours": 12, "trigger_on_expire": "e_fatigue_exam"}
+        ]
+      },
+      { "text": "写完再说", "effects": {"grade": 8.0, "classmate_favor": -5.0} }
+    ]
+  },
+  "e_parent_pressure": {
+    "pool": "family",
+    "allowed_slots": ["evening"],
+    "title": "家长压力",
+    "desc": "家里又拿你和亲戚家孩子比，说这次再考不好就别当班干部了。",
+    "options": [
+      { "text": "顶两句", "effects": {"reputation": 5.0, "grade": -5.0}, "add_flags": ["argued_with_parents"] },
+      { "text": "先应下来", "effects": {"grade": 5.0, "classmate_favor": -3.0} }
+    ]
+  },
+
+  "e_sports_signup": {
+    "pool": "activity",
+    "allowed_slots": ["break", "after_school"],
+    "title": "运动会报名",
+    "desc": "体育委员拿着报名表到处找人，还差两个项目没人报。",
+    "options": [
+      { "text": "自己报一个", "effects": {"reputation": 8.0, "grade": -5.0} },
+      { "text": "推给别人", "effects": {"classmate_favor": -5.0, "grade": 5.0} }
+    ]
+  },
+  "e_art_show": {
+    "pool": "activity",
+    "allowed_slots": ["after_school"],
+    "title": "文艺汇演",
+    "desc": "班里要出节目，文艺委员问你能不能一起上。",
+    "options": [
+      { "text": "参加排练", "effects": {"reputation": 8.0, "classmate_favor": 5.0, "grade": -5.0} },
+      { "text": "专心学习", "effects": {"grade": 5.0, "classmate_favor": -5.0} }
+    ]
+  },
+  "e_cleaning_duty": {
+    "pool": "activity",
+    "allowed_slots": ["after_school"],
+    "title": "大扫除分工",
+    "desc": "大扫除没人愿意擦窗户，大家都看着你。",
+    "options": [
+      { "text": "带头干", "effects": {"reputation": 8.0, "classmate_favor": 5.0, "grade": -3.0} },
+      { "text": "指挥别人", "effects": {"reputation": -5.0, "classmate_favor": -8.0} },
+      { "text": "跟着偷懒", "effects": {"reputation": -8.0, "classmate_favor": -5.0} }
+    ]
+  },
+
+  "e_conflict_teacher_check": {
+    "allowed_slots": ["class_am", "after_school"],
+    "title": "老师起疑",
+    "desc": "语文老师把你叫到一边，说最近班里的事她听到了一些风声。",
+    "options": [
+      { "text": "坦白从宽", "effects": {"chinese_teacher": 8.0, "classmate_favor": -10.0} },
+      { "text": "继续隐瞒", "effects": {"chinese_teacher": -10.0, "classmate_favor": 5.0, "reputation": -5.0} }
+    ]
+  },
+  "e_resentment_payback": {
+    "allowed_slots": ["break", "after_school"],
+    "title": "事后算账",
+    "desc": "当初被你压过的那位同学，带着几个人堵在楼梯口。",
+    "options": [
+      { "text": "低头道歉", "effects": {"classmate_favor": 5.0, "reputation": -3.0} },
+      { "text": "硬刚到底", "effects": {"reputation": 5.0, "classmate_favor": -10.0} }
+    ]
+  },
+  "e_fatigue_exam": {
+    "allowed_slots": ["class_am"],
+    "title": "熬夜的代价",
+    "desc": "昨晚没睡好，今天上课眼皮一直打架。",
+    "options": [
+      { "text": "硬撑听课", "effects": {"grade": -5.0} },
+      { "text": "趴一会", "effects": {"grade": -8.0, "classmate_favor": 3.0} }
+    ]
+  },
+  
+  "e_morning_breakfast": {
+    "pool": "daily_school",
+    "allowed_slots": ["morning"],
+    "title": "早餐的选择",
+    "desc": "时间有点紧，早餐摊前排着队，{friend_name} 在旁边喊你快一点。",
+    "options": [
+      { "text": "排队买早餐", "effects": {"grade": 3.0, "classmate_favor": 3.0} },
+      { "text": "不吃直接走", "effects": {"grade": -5.0, "reputation": 2.0} }
+    ]
+  },
+  "e_morning_commute": {
+    "pool": "daily_school",
+    "allowed_slots": ["morning"],
+    "title": "上学路上",
+    "desc": "路口堵得厉害，眼看就要迟到了。",
+    "options": [
+      { "text": "跑着去学校", "effects": {"reputation": 3.0, "grade": -3.0} },
+      { "text": "等公交", "effects": {"chinese_teacher": -3.0, "grade": 3.0} },
+      { "text": "抄近路", "effects": {"reputation": 5.0, "grade": -2.0} }
+    ]
+  },
+  "e_morning_gate": {
+    "pool": "daily_school",
+    "allowed_slots": ["morning"],
+    "title": "校门口",
+    "desc": "校门口碰见 {friend_name} 在补作业，他让你帮忙望风。",
+    "options": [
+      { "text": "帮忙望风", "effects": {"classmate_favor": 8.0, "chinese_teacher": -5.0} },
+      { "text": "劝他进去", "effects": {"classmate_favor": -5.0, "chinese_teacher": 5.0} }
+    ]
+  },
+  "e_morning_forgot": {
+    "pool": "daily_school",
+    "allowed_slots": ["morning"],
+    "title": "忘带东西",
+    "desc": "到教室才发现数学作业本落家里了。",
+    "options": [
+      { "text": "让家里送来", "effects": {"grade": 2.0, "classmate_favor": -3.0} },
+      { "text": "跟老师解释", "effects": {"chinese_teacher": -5.0, "reputation": 3.0} },
+      { "text": "借同学的抄", "effects": {"classmate_favor": 5.0, "grade": -3.0, "chinese_teacher": -3.0} }
+    ]
+  },
+  "e_morning_cleaning": {
+    "pool": "daily_school",
+    "allowed_slots": ["morning"],
+    "title": "早晨值日",
+    "desc": "今天轮到你早上值日，但黑板槽里全是粉笔灰。",
+    "options": [
+      { "text": "认真打扫", "effects": {"reputation": 5.0, "grade": -2.0} },
+      { "text": "随便擦两下", "effects": {"reputation": -3.0, "grade": 2.0} }
+    ]
+  },
+  "e_morning_teacher": {
+    "pool": "daily_school",
+    "allowed_slots": ["morning"],
+    "title": "老师交代",
+    "desc": "语文老师一早把你叫住，让你今天盯着课堂纪律。",
+    "options": [
+      { "text": "答应下来", "effects": {"chinese_teacher": 8.0, "classmate_favor": -5.0} },
+      { "text": "说自己忙", "effects": {"chinese_teacher": -5.0, "classmate_favor": 3.0} }
+    ]
+  },
+  "e_morning_chat": {
+    "pool": "daily_school",
+    "allowed_slots": ["morning"],
+    "title": "早到教室",
+    "desc": "你到得早，教室里只有 {friend_name} 趴在桌上补觉。",
+    "options": [
+      { "text": "叫醒他", "effects": {"classmate_favor": 5.0, "reputation": 3.0} },
+      { "text": "让他睡", "effects": {"classmate_favor": 3.0, "chinese_teacher": -3.0} },
+      { "text": "自己看书", "effects": {"grade": 3.0, "classmate_favor": -3.0} }
+    ]
+  },
+  "e_morning_sleepy": {
+    "pool": "daily_school",
+    "allowed_slots": ["morning"],
+    "title": "没睡醒",
+    "desc": "早上第一节课眼皮打架，老师已经看了你两眼。",
+    "options": [
+      { "text": "站起来听课", "effects": {"grade": 3.0, "reputation": -3.0} },
+      { "text": "掐自己一把", "effects": {"grade": 2.0} },
+      { "text": "趴一会", "effects": {"grade": -5.0, "classmate_favor": 3.0} }
+    ]
+  }
+}

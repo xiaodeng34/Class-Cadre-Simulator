@@ -1,0 +1,264 @@
+extends Control
+
+## 主场景控制器。
+## 职责：从 EventManager（JSON 数据）取出当前时段事件 -> 生成一份临时 Dialogic 时间线（仅作表现层）
+## -> 玩家选完选项后，把结果交回 EventManager 结算 -> 推进时间 -> 进入下一个时段。
+## 设计红线（见 VibeKnow 卷 01）：业务逻辑只在 JSON + EventManager 里，Dialogic 只负责把文字显示出来。
+
+const TIP_NO_EVENT := "今天没有安排"
+const TIP_SLOT_DONE := "本时段结束"
+const HINT_NEXT_SLOT := "点击下方「跳过空余时间」进入下一时段"
+## 启动时如果存在存档，自动接着上次玩。想看全新开局就点「重新开始」
+const AUTO_LOAD_ON_START := true
+
+@onready var time_label: Label = $HUDContainer/HUD/TimeLabel
+@onready var stats_label: Label = $HUDContainer/HUD/StatsLabel
+@onready var day_progress: ProgressBar = $HUDContainer/HUD/DayProgress
+@onready var tips_label: Label = $Tips
+@onready var slot_tip_label: Label = $Tips/SlotTip
+@onready var next_btn: Button = $BottomContainer/BottomBar/NextBtn
+## 大厅（教室）场景实例，负责把同学摆到教室里
+@onready var lobby: Node2D = $Lobby
+## 「重新开始」按钮现在放在 DevContral（开发者模式面板）里。
+## 用 find_child 按名字找，之后在场景里挪位置/换父节点都不会断。
+@onready var restart_btn: Button = find_child("RestartBtn", true, false)
+## 开发者模式面板：默认隐藏，点 HUD 左上角的「菜单」按钮才显示
+@onready var dev_panel: Control = $DevContral
+## HUD 左上角的「菜单」按钮
+@onready var menu_btn: Button = $HUDContainer/HUD/Button
+
+## 当前事件的选项数组（来自 events.json 的 options）
+var _options: Array = []
+## 玩家选中的选项下标；-1 表示尚未选择
+var _chosen_index: int = -1
+## 是否正在事件对话中（防止重复结算 / 重复推进时间）
+var _in_event := false
+
+
+func _ready() -> void:
+	next_btn.pressed.connect(_on_next_pressed)
+	if restart_btn != null:
+		restart_btn.pressed.connect(_on_restart_pressed)
+	else:
+		push_warning("[Main] 场景里找不到名为 RestartBtn 的按钮，「重新开始」不可用")
+	# 开发者菜单默认收起，点「菜单」按钮切换显示
+	dev_panel.hide()
+	menu_btn.pressed.connect(_on_menu_pressed)
+	# Dialogic 的选择子系统：玩家点下选项时告诉我们点的是第几个按钮
+	Dialogic.Choices.choice_selected.connect(_on_choice_selected)
+	# 时间线结束（含 [end_timeline]）时推进游戏时间
+	Dialogic.timeline_ended.connect(_on_timeline_ended)
+	# 大厅里点了某个同学
+	lobby.request_npc_interaction.connect(_on_npc_interaction)
+
+	# 读档（如果之前玩过）
+	if AUTO_LOAD_ON_START and SaveManager.has_save():
+		if SaveManager.load_game():
+			print("[Main] 已读取存档，接着上次的进度")
+			# 存档里的同学名单可能和开局随机的那批不同，要让大厅按读到的名单重摆
+			lobby.repopulate()
+		else:
+			push_warning("[Main] 存档读取失败，从开局重来")
+
+	_refresh_hud()
+	# 按当前时段换大厅背景（早上/下午教室、晚上卧室）
+	lobby.refresh_background()
+	# 只有课间教室里才有同学，其他时段清空
+	lobby.refresh_for_current_slot()
+	# 先存一份，保证「开始时」也有档可读
+	SaveManager.save_game()
+	_play_current_event()
+
+
+#region 主流程
+################################################################################
+
+## 取出当前时段的事件并交给 Dialogic 播放；没有排期就显示提示
+func _play_current_event() -> void:
+	var event_data: Dictionary = EventManager.get_event_for_current_time()
+
+	if event_data.is_empty():
+		_in_event = false
+		_options = []
+		GameState.current_event_data = {}
+		lobby.interaction_enabled = true
+		_show_idle_tip(TIP_NO_EVENT)
+		print("[Main] 当前时段没有排期事件")
+		return
+
+	GameState.current_event_data = event_data
+	_options = event_data.get("options", [])
+	_chosen_index = -1
+	_in_event = true
+	# 对话进行中：点屏幕是推进剧情，不要同时当成点了同学
+	lobby.interaction_enabled = false
+	tips_label.hide()
+
+	Dialogic.start(_build_timeline(event_data))
+	print("[Main] 开始事件：%s" % event_data.get("title", "(无标题)"))
+
+## 把一条 JSON 事件翻译成 Dialogic 时间线文本
+func _build_timeline(event_data: Dictionary) -> DialogicTimeline:
+	var lines := PackedStringArray()
+
+	# "_ : 文本" 表示「没有说话人」。加这个前缀可以避免正文里的冒号被 Dialogic 误认成角色名。
+	var title: String = str(event_data.get("title", ""))
+	if not title.is_empty():
+		lines.append("_ : " + _escape_text(EventManager.parse_text(title)))
+
+	var desc: String = str(event_data.get("desc", ""))
+	if not desc.is_empty():
+		# parse_text 负责把 {friend_name} 之类替换成真实 NPC 名字
+		lines.append("_ : " + _escape_text(EventManager.parse_text(desc)))
+
+	for option in _options:
+		var option_text: String = EventManager.parse_text(str(option.get("text", "（未命名选项）")))
+		lines.append("- " + _escape_choice(option_text))
+
+	# 结尾的 [end_timeline] 有两个作用：
+	# 1) 让解析器为最后一个选项补上分支结束标记（否则只会显示第一个选项）
+	# 2) 结束时间线，触发 timeline_ended
+	lines.append("[end_timeline]")
+
+	var timeline := DialogicTimeline.new()
+	timeline.from_text("\n".join(lines))
+	return timeline
+
+
+## 正文转义：换行用 [br] 表示（同一个文本框内换行）
+func _escape_text(raw: String) -> String:
+	return raw.replace("\n", "[br]").strip_edges()
+
+
+## 选项转义：不能换行；竖线是 Dialogic 的选项语法分隔符
+func _escape_choice(raw: String) -> String:
+	return raw.replace("\n", " ").replace("|", "\\|").strip_edges()
+
+
+#endregion
+
+
+#region Dialogic 回调
+################################################################################
+
+## 玩家点了某个选项。Dialogic 的 button_index 从 1 开始，正好对应 options 的下标 + 1
+func _on_choice_selected(info: Dictionary) -> void:
+	var index: int = int(info.get("button_index", 0)) - 1
+	if index < 0 or index >= _options.size():
+		push_warning("[Main] 选项下标越界，忽略：%s" % str(info))
+		return
+	_chosen_index = index
+	print("[Main] 选择选项 %d：%s" % [index, _options[index].get("text", "")])
+
+
+## 对话结束：结算选项，然后回到空闲状态等玩家点「跳过空余时间」。
+## 注意：这里【不再】自动播放下一个事件。之前自动连播会让同一天没排期的时候
+## 也一直往下滚，看起来像事件死循环。
+func _on_timeline_ended() -> void:
+	if not _in_event:
+		return
+
+	if _chosen_index >= 0 and _chosen_index < _options.size():
+		EventManager.execute_option(_options[_chosen_index])
+	else:
+		push_warning("[Main] 事件结束但没有拿到玩家选择，本时段不作结算")
+
+	_chosen_index = -1
+	_options = []
+	_in_event = false
+	GameState.current_event_data = {}
+	# 回到空闲态：教室里又可以点同学了
+	lobby.interaction_enabled = true
+
+	_refresh_hud()
+	_show_idle_tip(TIP_SLOT_DONE)
+	print("[Main] 本时段结束，等待玩家进入下一时段")
+
+
+## 空闲提示：大字标题放在 Tips 上，操作小字放在 Tips/SlotTip 上
+func _show_idle_tip(headline: String) -> void:
+	tips_label.text = headline
+	slot_tip_label.text = HINT_NEXT_SLOT
+	tips_label.show()
+
+
+#endregion
+
+
+#region 大厅交互
+################################################################################
+
+## 玩家在教室里点了某个同学。
+## 现在只给一句可见反馈；等 NPC 闲聊的 JSON 事件做好了，把这里换成
+## EventManager.queue_forced_event(...) + _play_current_event() 就行。
+func _on_npc_interaction(npc_data: Dictionary) -> void:
+	if _in_event:
+		return
+	var npc_name: String = str(npc_data.get("name", "同学"))
+	tips_label.text = "「%s」：班长，有事吗？" % npc_name
+	slot_tip_label.text = HINT_NEXT_SLOT
+	tips_label.show()
+
+#endregion
+
+
+#region HUD
+################################################################################
+
+func _on_next_pressed() -> void:
+	# 正在事件里时，按钮不干活：推进对话请直接点屏幕（Dialogic 默认就是点击/空格继续）
+	if _in_event:
+		return
+	GameState.advance_time()
+	lobby.refresh_background()
+	lobby.refresh_for_current_slot()
+	_refresh_hud()
+	# 存档要在「时段已推进、事件还没播」这个时刻写，读档后才会从头播这一格的事件
+	SaveManager.save_game()
+	_play_current_event()
+
+
+## 切换开发者模式面板的显示
+func _on_menu_pressed() -> void:
+	dev_panel.visible = not dev_panel.visible
+
+
+## 清档重开
+func _on_restart_pressed() -> void:
+	if _in_event:
+		_show_idle_tip("事件进行中，请先播完再重新开始")
+		tips_label.show()
+		return
+	SaveManager.delete_save()
+	SaveManager.reset_to_defaults()
+	get_tree().reload_current_scene()
+
+
+func _refresh_hud() -> void:
+	time_label.text = "第 %d 周 · 第 %d 天 · %s" % [
+		GameState.current_week,
+		GameState.current_day,
+		EventManager.get_slot_name(GameState.current_slot),
+	]
+
+	_refresh_day_progress()
+
+	var s: Dictionary = GameState.stats
+	stats_label.text = "好感 %d ｜ 成绩 %d ｜ 语文 %d ｜ 数学 %d ｜ 声望 %d" % [
+		roundi(s.get("classmate_favor", 0.0)),
+		roundi(s.get("grade", 0.0)),
+		roundi(s.get("chinese_teacher", 0.0)),
+		roundi(s.get("math_teacher", 0.0)),
+		roundi(s.get("reputation", 0.0)),
+	]
+	# 这一行比较长，场景里默认 64 号字会溢出，这里缩到 32
+	stats_label.add_theme_font_size_override("font_size", 32)
+
+
+## 进度条：显示这一天还剩多少（一天第一个时段 100% → 最后一个时段最低）
+func _refresh_day_progress() -> void:
+	var total := EventManager.get_slots_count()
+	var consumed := float(GameState.current_slot) / float(total)
+	day_progress.value = (1.0 - consumed) * 100.0
+
+#endregion

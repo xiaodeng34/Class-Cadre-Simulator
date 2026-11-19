@@ -1,0 +1,17 @@
+{
+  "_comment": "班级职位表：从低到高。count 是每次开班的固定名额，总和必须等于 CharacterManager.NPC_COUNT（40）。差生 / 平民是剩余空位的去处。",
+  "positions": [
+	{ "id": "poor",            "name": "差生",       "tier": "下层",   "level": 0, "count": 7 },
+	{ "id": "common",          "name": "平民",       "tier": "中等",   "level": 1, "count": 18 },
+	{ "id": "leader_chinese",  "name": "语文组长",   "tier": "中上层", "level": 2, "count": 3 },
+	{ "id": "leader_math",     "name": "数学组长",   "tier": "中上层", "level": 2, "count": 3 },
+	{ "id": "committee_sports", "name": "体育委员",  "tier": "中上层", "level": 3, "count": 1 },
+	{ "id": "committee_discipline", "name": "纪律委员", "tier": "中上层", "level": 3, "count": 1 },
+	{ "id": "committee_art",   "name": "文艺委员",   "tier": "中上层", "level": 3, "count": 1 },
+	{ "id": "committee_psych", "name": "心理委员",   "tier": "中上层", "level": 3, "count": 1 },
+	{ "id": "rep_chinese",     "name": "语文课代表", "tier": "上层",   "level": 4, "count": 1 },
+	{ "id": "rep_math",        "name": "数学课代表", "tier": "上层",   "level": 4, "count": 1 },
+	{ "id": "vice_monitor",    "name": "副班长",     "tier": "上层",   "level": 5, "count": 2 },
+	{ "id": "monitor",         "name": "大班长",     "tier": "顶层",   "level": 6, "count": 1 }
+  ]
+}

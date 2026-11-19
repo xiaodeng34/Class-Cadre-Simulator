@@ -1,0 +1,23 @@
+{
+  "_comment": "时段 id 必须来自 data/timeslots.json。没写到的时段 = 该时段没有安排（会兜底成「平静的一天」）。值可以是固定事件 id，也可以是 random:池名，多池用逗号分隔（random:池A,池B），合并后随机抽一个，仍会按事件的 allowed_slots 过滤。",
+  "week_1": {
+    "day_1": {
+      "morning": "random:discipline,daily_school",
+      "early_read": "random:daily_school,teacher,discipline",
+      "class_am": "random:daily_school,discipline,teacher",
+      "break": "random:daily_school,social,activity",
+      "class_pm": "random:daily_school,discipline,teacher",
+      "after_school": "random:social,activity,teacher,discipline",
+      "evening": "random:family"
+    },
+    "day_2": {
+      "morning": "random:discipline,daily_school",
+      "early_read": "random:daily_school,teacher,discipline",
+      "class_am": "random:daily_school,discipline,teacher",
+      "break": "random:daily_school,social,activity",
+      "class_pm": "random:daily_school,discipline,teacher",
+      "after_school": "random:social,activity,teacher,discipline",
+      "evening": "random:family"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://d1sayenokb2g1"]
+
+[ext_resource type="Texture2D" uid="uid://do3lq4hroyywu" path="res://assets/room/classroom.png" id="1_6jt0u"]
+[ext_resource type="Script" uid="uid://c17y5fxx0xt41" path="res://scripts/system/Lobby.gd" id="1_ras1x"]
+
+[node name="Lobby" type="Node2D" unique_id=113168432]
+script = ExtResource("1_ras1x")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=2030651650]
+position = Vector2(931, 600)
+scale = Vector2(0.87734383, 0.90555555)
+texture = ExtResource("1_6jt0u")
+
+[node name="NPCContainer" type="Node2D" parent="." unique_id=539008946]
+y_sort_enabled = true

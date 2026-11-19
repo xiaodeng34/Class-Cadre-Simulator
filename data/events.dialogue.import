@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dagfpm2cycidi"
+path="res://.godot/imported/events.dialogue-40c237235007d4f12caaad10be42c739.tres"
+
+[deps]
+
+source_file="res://data/events.dialogue"
+dest_files=["res://.godot/imported/events.dialogue-40c237235007d4f12caaad10be42c739.tres"]
+
+[params]
+
+defaults=true

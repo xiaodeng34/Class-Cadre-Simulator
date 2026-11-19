@@ -1,0 +1,12 @@
+{
+  "_comment": "一天的时段表。顺序 = 推进顺序；hours 用于 Buff 倒计时和进度条之外的时长计算。改这里就行，不用改代码。",
+  "slots": [
+    { "id": "morning",      "name": "早上",   "hours": 1.0 },
+    { "id": "early_read",   "name": "早读",   "hours": 0.5 },
+    { "id": "class_am",     "name": "上午课", "hours": 3.0 },
+    { "id": "break",        "name": "课间",   "hours": 0.5 },
+    { "id": "class_pm",     "name": "下午课", "hours": 3.0 },
+    { "id": "after_school", "name": "放学",   "hours": 1.0 },
+    { "id": "evening",      "name": "晚上",   "hours": 3.0 }
+  ]
+}

@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://dgli0e8wun6um"]
+
+[ext_resource type="Script" uid="uid://cylsyedre4sr3" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://d1sayenokb2g1" path="res://scenes/Lobby.tscn" id="2_lobby"]
+
+[node name="Control" type="Control" unique_id=1359196642]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_main")
+
+[node name="Lobby" parent="." unique_id=216997577 instance=ExtResource("2_lobby")]
+
+[node name="HUDContainer" type="MarginContainer" parent="." unique_id=1249908286]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 108.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="HUD" type="Control" parent="HUDContainer" unique_id=1192428887]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="HUDContainer/HUD" unique_id=666336964]
+custom_maximum_size = Vector2(96, 96)
+layout_mode = 0
+offset_right = 1900.0
+offset_bottom = 88.0
+theme_override_font_sizes/font_size = 32
+text = "菜单
+"
+
+[node name="TimeLabel" type="Label" parent="HUDContainer/HUD" unique_id=347779973]
+layout_mode = 0
+offset_left = 121.0
+offset_right = 770.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 64
+text = "当前时间"
+
+[node name="DayRemainLabel" type="Label" parent="HUDContainer/HUD" unique_id=1122300011]
+layout_mode = 0
+offset_left = 121.0
+offset_top = 90.0
+offset_right = 330.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 28
+text = "本日剩余"
+
+[node name="DayProgress" type="ProgressBar" parent="HUDContainer/HUD" unique_id=1122300012]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 92.0
+offset_right = 770.0
+offset_bottom = 128.0
+value = 100.0
+
+[node name="StatsLabel" type="Label" parent="HUDContainer/HUD" unique_id=304875067]
+layout_mode = 0
+offset_left = 1046.0
+offset_right = 1900.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 64
+text = "1"
+horizontal_alignment = 2
+
+[node name="Tips" type="Label" parent="." unique_id=332145725]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 112.0
+offset_bottom = 172.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "同学，欢迎回来"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SlotTip" type="Label" parent="Tips" unique_id=1122300021]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 60.0
+offset_bottom = 96.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "点击下方「跳过空余时间」进入下一时段"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomContainer" type="MarginContainer" parent="." unique_id=1253901016]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -108.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="BottomBar" type="HBoxContainer" parent="BottomContainer" unique_id=465980990]
+layout_mode = 2
+
+[node name="NextBtn" type="Button" parent="BottomContainer/BottomBar" unique_id=911976643]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "跳过空余时间"
+
+[node name="DevContral" type="Control" parent="." unique_id=864753666]
+anchors_preset = 0
+offset_top = 176.0
+offset_right = 576.0
+offset_bottom = 723.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="DevContral" unique_id=90518794]
+layout_mode = 0
+offset_left = 131.0
+offset_top = 72.0
+offset_right = 451.0
+offset_bottom = 160.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 64
+text = "开发者模式"
+
+[node name="RestartBtn" type="Button" parent="DevContral" unique_id=389484872]
+custom_maximum_size = Vector2(250, -1)
+layout_mode = 0
+offset_left = 208.0
+offset_top = 160.0
+offset_right = 360.0
+offset_bottom = 218.0
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "重新开始"
+
+[node name="Label2" type="Label" parent="DevContral" unique_id=1172461272]
+layout_mode = 0
+offset_left = 144.0
+offset_top = 232.0
+offset_right = 432.0
+offset_bottom = 255.0
+theme_override_colors/font_color = Color(0.38464698, 5.8358535e-07, 1.6845763e-07, 1)
+text = "此操作会清空存档，请谨慎使用"
+horizontal_alignment = 1
