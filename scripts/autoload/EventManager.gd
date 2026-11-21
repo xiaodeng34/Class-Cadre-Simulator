@@ -47,12 +47,32 @@ const MOD_README := """【Class Cadre Simulator · 模组事件目录】
                 classmate_favor 同学好感 / grade 成绩 /
                 chinese_teacher 语文老师 / math_teacher 数学老师 / reputation 声望
 
+  trigger       条件触发（可省）：写了这个就不再靠随机池，改成「数值跌破阈值时」自动播。
+                {"stat": "chinese_teacher", "below": 20.0, "cooldown_days": 2}
+                stat 是上面五个数值之一；below 是阈值（低于它才触发）；
+                cooldown_days 是触发后多少天内不再触发。
+
+  battle        选项里的立场对决（可省）：写在这个选项里，选它就直接开打。
+                · enemies:    [{"name": "语文老师", "job": "语文老师"}]
+                              直接写对手名单，老师这种不在同学池里的人也能上场
+                · enemy_jobs: ["大班长", "纪律委员"]
+                              按职位去班里找真同学（找不到就把职位名当人名）
+                · enemy_job:  "纪律委员"        旧写法，单个对手
+                · enemy_hp:   3.0               群战时敌方每人的初始立场值
+                · win_effects / lose_effects    这一场输赢额外改的五维数值
+                · choice_time_limit: 10.0       出招限时（秒，0 = 不限时）
+                不写 enemies / enemy_jobs / enemy_job 时，默认随机挑一个同学当对手。
+
 注意：
   · 事件 id 不能和内置事件重名，重名会覆盖内置版本（控制台会警告）。
   · 加载失败的文件会被跳过，不会让游戏崩溃，错误信息看控制台。
   · 只加载「事件」，不改排期和作息；想让事件一定在某个时段出现，
     目前的做法是把它放进 daily_school 池，或者等后续版本支持模组排期。
 """
+
+## 某个五维数值发生变化时发出，给 UI 做飘字提示用。
+## stat_key 是 stats 的 key（如 classmate_favor），delta 是本次增减量（带正负）。
+signal stat_changed(stat_key: String, delta: float)
 
 var all_events = {}
 ## 内置事件表的原始副本。重载模组时以它为底重新合并，保证「删掉模组文件 = 删掉模组事件」
@@ -70,6 +90,9 @@ var mod_event_count := 0
 const FALLBACK_EVENT_ID := "e_normal_day"
 ## 实际生效的兜底事件 id（由 _refresh_fallback_id() 从事件表里算出来）
 var fallback_event_id := FALLBACK_EVENT_ID
+## 排期里没写到的「周/日」统一用这份作息表（schedule.json 的 _default_day）。
+## 没有它，week_1 从 day_3 起就取不到任何调度字符串，每个时段都兜底成「平静的一天」。
+const DEFAULT_DAY_KEY := "_default_day"
 ## 连锁事件最多等几个时段还等不到合适时段就丢弃（一天 7 格，8 格 ≈ 一整天）
 const FORCED_MAX_WAIT_SLOTS := 8
 ## 正在排队等待播放的连锁事件：[{ "event_id": "...", "waited": 0, "source": "..." }]
@@ -140,6 +163,9 @@ func _report_unreachable_events() -> void:
 		# 兜底事件不参与随机池，属于正常情况
 		if str(event_id) == fallback_event_id:
 			continue
+		# 带 trigger 的事件由「数值跌破阈值」触发，不需要进随机池
+		if ev.has("trigger"):
+			continue
 		# 被某个 Buff 的 trigger_on_expire 点名的连锁事件也算可达
 		if str(event_id) in triggered_ids:
 			continue
@@ -175,6 +201,13 @@ func _collect_triggered_ids() -> Array:
 
 ## 这个事件有没有可能在某一天真被播出来
 func _event_can_ever_appear(event_id: String, ev: Dictionary) -> bool:
+	# 0. 先看通用作息表 _default_day：所有「排期里没写到的天」实际都在用它
+	var default_day = schedule.get(DEFAULT_DAY_KEY, null)
+	if default_day is Dictionary:
+		for slot_key in default_day.keys():
+			if _schedule_entry_can_play(str(slot_key), str(default_day[slot_key]), event_id, ev):
+				return true
+
 	for week_key in schedule.keys():
 		if str(week_key).begins_with("_"):
 			continue
@@ -186,25 +219,25 @@ func _event_can_ever_appear(event_id: String, ev: Dictionary) -> bool:
 			if not day is Dictionary:
 				continue
 			for slot_key in day.keys():
-				var slot_id := str(slot_key)
-				var value := str(day[slot_key])
-
-				# 固定点名
-				if value == event_id:
-					if is_event_allowed_at(ev, slot_id):
-						return true
-					continue
-
-				# 随机池：这个时段必须引用它的池，且这个时段对它是允许的
-				if not value.begins_with("random:"):
-					continue
-				if not is_event_allowed_at(ev, slot_id):
-					continue
-				var pools := parse_pool_list(value.substr(7))
-				if event_is_in_pools(ev, pools):
+				if _schedule_entry_can_play(str(slot_key), str(day[slot_key]), event_id, ev):
 					return true
 
 	return false
+
+
+## 排期里的一条（时段 + 调度字符串）能不能播出这个事件
+func _schedule_entry_can_play(slot_id: String, value: String, event_id: String, ev: Dictionary) -> bool:
+	# 固定点名
+	if value == event_id:
+		return is_event_allowed_at(ev, slot_id)
+
+	# 随机池：这个时段必须引用它的池，且这个时段对它是允许的
+	if not value.begins_with("random:"):
+		return false
+	if not is_event_allowed_at(ev, slot_id):
+		return false
+	var pools := parse_pool_list(value.substr(7))
+	return event_is_in_pools(ev, pools)
 
 
 ## 生成一句人话解释：为什么这个事件出不来
@@ -339,8 +372,8 @@ func _validate_mod_event(event_id: String, ev: Dictionary) -> void:
 				push_warning("[模组] 事件「%s」的 allowed_slots 里有未知时段「%s」（可用：%s）"
 						% [event_id, slot_id, str(valid_ids)])
 
-	# 既不在任何随机池里、也没被内置排期点名 → 永远不会出现
-	if not ev.has("pool") and not _is_scheduled_fixed(event_id):
+	# 既不在任何随机池里、也没被内置排期点名、也没有 trigger → 永远不会出现
+	if not ev.has("pool") and not ev.has("trigger") and not _is_scheduled_fixed(event_id):
 		push_warning("[模组] 事件「%s」没有 pool，排期里也没被点名，它永远不会出现；建议加上 \"pool\": \"daily_school\""
 				% event_id)
 
@@ -407,13 +440,18 @@ func get_event_for_current_time() -> Dictionary:
 	if not forced.is_empty():
 		return forced
 
+	# 0.5 条件触发事件（比如好感过低被老师找上门）优先于普通排期
+	var triggered := _take_triggered_event(slot_id)
+	if not triggered.is_empty():
+		return triggered
+
 	var week_key = "week_" + str(GameState.current_week)
 	var day_key = "day_" + str(GameState.current_day)
 
 	# 1. 取出当前时段的调度字符串
-	var schedule_str = ""
-	if schedule.has(week_key) and schedule[week_key].has(day_key):
-		schedule_str = str(schedule[week_key][day_key].get(slot_id, ""))
+	#    先找当天的排期；当天没写（如 week_1 的 day_3 以后、第二周之后）就用 _default_day 补，
+	#    单个时段没写也逐项回退到 _default_day，避免整天整天地兜底成「平静的一天」。
+	var schedule_str := _get_schedule_str(week_key, day_key, slot_id)
 
 	# 2. 判断是不是随机池。支持多池：random:池A,池B,池C
 	if schedule_str.begins_with("random:"):
@@ -436,6 +474,30 @@ func get_event_for_current_time() -> Dictionary:
 	return _get_fallback_event(slot_id)
 
 
+## 取某个「周/日」的排期表；没写就返回 _default_day（再没有就返回空表）。
+func _get_day_schedule(week_key: String, day_key: String) -> Dictionary:
+	if schedule.has(week_key) and schedule[week_key] is Dictionary:
+		var week = schedule[week_key]
+		if week.has(day_key) and week[day_key] is Dictionary:
+			return week[day_key]
+	var default_day = schedule.get(DEFAULT_DAY_KEY, null)
+	if default_day is Dictionary:
+		return default_day
+	return {}
+
+
+## 取某个时段最终生效的调度字符串：当天有就用当天的，当天没写这个时段就用 _default_day 的。
+func _get_schedule_str(week_key: String, day_key: String, slot_id: String) -> String:
+	var day_schedule := _get_day_schedule(week_key, day_key)
+	var value := str(day_schedule.get(slot_id, ""))
+	if value != "":
+		return value
+	var default_day = schedule.get(DEFAULT_DAY_KEY, null)
+	if default_day is Dictionary:
+		return str(default_day.get(slot_id, ""))
+	return ""
+
+
 ## 兜底事件：没排期 / 池子空了 / 排的事件不合时段，都播这个
 func _get_fallback_event(slot_id: String) -> Dictionary:
 	if not all_events.has(fallback_event_id):
@@ -456,6 +518,85 @@ func _refresh_fallback_id() -> void:
 		if ev is Dictionary and ev.get("is_fallback", false) == true:
 			fallback_event_id = str(event_id)
 			return
+
+
+#region 条件触发事件
+################################################################################
+
+## 事件表里写 trigger 就能做成「数值跌破阈值才触发」的事件，例如：
+##   "e_teacher_chinese_showdown": {
+##     "trigger": {"stat": "chinese_teacher", "below": 20.0, "cooldown_days": 2},
+##     ...
+##   }
+## 规则：
+##   · stat 必须已经在 GameState.stats 里（classmate_favor / grade / chinese_teacher /
+##     math_teacher / reputation）
+##   · 当前数值 < below 才算满足；不写 below 视为永远满足（配合 cooldown 做定期事件）
+##   · cooldown_days：触发后多少天内不再触发；不写 = 不冷却
+##   · 依然受事件自己的 allowed_slots 限制
+## 多个事件同时满足时，挑「离阈值最近」的那个（也就是情况最糟的）。
+func _take_triggered_event(slot_id: String) -> Dictionary:
+	var best_id := ""
+	var best_severity := 0.0
+
+	for event_id in all_events.keys():
+		var ev = all_events[event_id]
+		if not ev is Dictionary:
+			continue
+		var trigger = ev.get("trigger", null)
+		if not trigger is Dictionary:
+			continue
+		if not is_event_allowed_at(ev, slot_id):
+			continue
+		if not _trigger_ready(str(event_id), trigger):
+			continue
+		var severity := _trigger_severity(trigger)
+		if best_id == "" or severity > best_severity:
+			best_id = str(event_id)
+			best_severity = severity
+
+	if best_id == "":
+		return {}
+
+	# 记下触发日，进入冷却
+	GameState.event_trigger_state[best_id] = GameState.get_day_index()
+	print("⚠️ 条件触发事件：%s（%s）" % [best_id, str(all_events[best_id].get("title", ""))])
+	return all_events[best_id]
+
+
+## 判断一个 trigger 现在满不满足（数值跌破 + 不在冷却期）
+func _trigger_ready(event_id: String, trigger: Dictionary) -> bool:
+	var stat := str(trigger.get("stat", ""))
+	if stat == "" or not GameState.stats.has(stat):
+		if stat != "":
+			push_warning("[EventManager] 触发事件「%s」的 trigger.stat「%s」不存在，跳过"
+					% [event_id, stat])
+		return false
+
+	if trigger.has("below") and float(GameState.stats[stat]) >= float(trigger["below"]):
+		return false
+
+	var cooldown_days := int(trigger.get("cooldown_days", 0))
+	if cooldown_days > 0:
+		var last_day := int(GameState.event_trigger_state.get(event_id, -100000))
+		if GameState.get_day_index() - last_day <= cooldown_days:
+			return false
+	return true
+
+
+## 越危险越优先：返回「数值低于阈值多少」的相对值（没写 below 时返回 0）
+func _trigger_severity(trigger: Dictionary) -> float:
+	if not trigger.has("below"):
+		return 0.0
+	var stat := str(trigger.get("stat", ""))
+	var below := float(trigger["below"])
+	var current := float(GameState.stats.get(stat, below))
+	if below == 0.0:
+		return 1.0
+	return (below - current) / absf(below)
+
+
+#endregion
 
 
 #region 连锁事件
@@ -609,7 +750,10 @@ func execute_option(option: Dictionary):
 				push_warning("[EventManager] 选项里有未知的数值 key「%s」，已跳过。可用：%s"
 						% [stat, str(GameState.stats.keys())])
 				continue
-			GameState.stats[stat] += option["effects"][stat]
+			var delta := float(option["effects"][stat])
+			GameState.stats[stat] += delta
+			# 通知 UI：这里只报变化量，具体怎么显示由表现在层决定
+			stat_changed.emit(str(stat), delta)
 
 	# 2. 结算 Buff
 	if option.has("buffs"):

@@ -153,6 +153,8 @@ func spawn_npc(is_init: bool) -> void:
 	name_label.position = Vector2(-40, 180)
 	name_label.size = Vector2(80, 20)
 	name_label.add_theme_color_override("font_color", Color.BLACK)
+	name_label.add_theme_color_override("font_outline_color", Color(1, 1, 1, 1))
+	name_label.add_theme_constant_override("outline_size", 4)
 	visual_node.add_child(name_label)
 
 	# 职位（名单里带 job / job_tier / job_level，见 data/positions.json）
@@ -165,6 +167,8 @@ func spawn_npc(is_init: bool) -> void:
 		job_label.size = Vector2(120, 18)
 		job_label.add_theme_font_size_override("font_size", 14)
 		job_label.add_theme_color_override("font_color", Color(0.35, 0.35, 0.35))
+		job_label.add_theme_color_override("font_outline_color", Color(1, 1, 1, 1))
+		job_label.add_theme_constant_override("outline_size", 4)
 		visual_node.add_child(job_label)
 
 	npc_node.set_meta("npc_data", npc_data)

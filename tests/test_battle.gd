@@ -43,11 +43,11 @@ func _test_config() -> void:
 
 func _test_initial_hp() -> void:
 	var core = _new_core({"player": {"job": "平民"}, "enemy": {"job": "平民"}})
-	_check("普通同学初始 5 点", is_equal_approx(float(core.player["hp"]), 5.0))
+	_check("普通同学初始 10 点", is_equal_approx(float(core.player["hp"]), 10.0))
 
 	var monitor = _new_core({"player": {"job": "大班长"}})
-	_check("大班长初始 6 点", is_equal_approx(float(monitor.player["hp"]), 6.0))
-	_check("大班长上限 6 点", is_equal_approx(float(monitor.player["max_hp"]), 6.0))
+	_check("大班长初始 12 点", is_equal_approx(float(monitor.player["hp"]), 12.0))
+	_check("大班长上限 12 点", is_equal_approx(float(monitor.player["max_hp"]), 12.0))
 
 
 func _test_rps_damage() -> void:
@@ -56,7 +56,7 @@ func _test_rps_damage() -> void:
 	_check("讲道理赢施压", str(info["outcome"]) == "win")
 	_check("克制胜利扣对方 2 点", is_equal_approx(float(info["enemy_loss"]), 2.0))
 	_check("胜方不掉血", is_equal_approx(float(info["player_loss"]), 0.0))
-	_check("对方剩 3 点", is_equal_approx(float(info["enemy_hp"]), 3.0))
+	_check("对方剩 8 点", is_equal_approx(float(info["enemy_hp"]), 8.0))
 
 
 func _test_draw() -> void:
@@ -94,15 +94,15 @@ func _test_study_skill() -> void:
 
 
 func _test_leader_skill() -> void:
-	# 组长出拉拢被施压克制：先扣 2 点（5→3），再回复 0.5（3→3.5）
+	# 组长出拉拢被施压克制：先扣 2 点（10→8），再回复 1 点（8→9）
 	var core = _new_core({"player": {"job": "组长"}})
 	var info = core.resolve_round("lure", "pressure")
-	_check("组长拉拢被压制后回血 0.5", is_equal_approx(float(info["player_hp"]), 3.5))
+	_check("组长拉拢被压制后回血 1 点", is_equal_approx(float(info["player_hp"]), 9.0))
 
 	# 满血时回血不超过上限
 	var core2 = _new_core({"player": {"job": "组长"}})
 	var info2 = core2.resolve_round("lure", "reason")
-	_check("组长满血回血不超上限", is_equal_approx(float(info2["player_hp"]), 5.0))
+	_check("组长满血回血不超上限", is_equal_approx(float(info2["player_hp"]), 10.0))
 
 
 func _test_death_stops() -> void:
@@ -121,13 +121,13 @@ func _test_death_stops() -> void:
 
 func _test_round_cap() -> void:
 	var core = _new_core()
+	for i in 9:
+		core.resolve_round("pressure", "pressure")
+	_check("九回合后还没结束", not core.finished)
 	core.resolve_round("pressure", "pressure")
-	core.resolve_round("pressure", "pressure")
-	_check("两回合后还没结束", not core.finished)
-	core.resolve_round("pressure", "pressure")
-	_check("打满 3 回合结束", core.finished)
+	_check("打满 10 回合结束", core.finished)
 	_check("打满回合比血量 -> 平局", core.winner == "draw")
-	_check("最多 3 回合", core.max_rounds == 3)
+	_check("最多 10 回合", core.max_rounds == 10)
 
 
 func _test_effects() -> void:

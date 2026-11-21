@@ -30,11 +30,12 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 
 [node name="Button" type="Button" parent="HUDContainer/HUD" unique_id=666336964]
-custom_maximum_size = Vector2(96, 96)
+custom_maximum_size = Vector2(128, 96)
 layout_mode = 0
-offset_right = 1900.0
+offset_right = 102.0
 offset_bottom = 88.0
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 28
 text = "菜单
 "
 
@@ -43,7 +44,6 @@ layout_mode = 0
 offset_left = 121.0
 offset_right = 770.0
 offset_bottom = 88.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 64
 text = "当前时间"
 
@@ -53,7 +53,6 @@ offset_left = 121.0
 offset_top = 90.0
 offset_right = 330.0
 offset_bottom = 130.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 28
 text = "本日剩余"
 
@@ -70,7 +69,6 @@ layout_mode = 0
 offset_left = 1046.0
 offset_right = 1900.0
 offset_bottom = 88.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 64
 text = "1"
 horizontal_alignment = 2
@@ -82,7 +80,6 @@ anchor_right = 1.0
 offset_top = 112.0
 offset_bottom = 172.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 40
@@ -97,7 +94,7 @@ anchor_right = 1.0
 offset_top = 60.0
 offset_bottom = 96.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 26
@@ -124,6 +121,7 @@ layout_mode = 2
 
 [node name="NextBtn" type="Button" parent="BottomContainer/BottomBar" unique_id=911976643]
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 48
 text = "跳过空余时间"
 
@@ -140,7 +138,6 @@ offset_left = 131.0
 offset_top = 72.0
 offset_right = 451.0
 offset_bottom = 160.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 64
 text = "开发者模式"
 
@@ -152,6 +149,7 @@ offset_top = 160.0
 offset_right = 360.0
 offset_bottom = 218.0
 size_flags_horizontal = 3
+theme_type_variation = &"DangerButton"
 theme_override_font_sizes/font_size = 36
 text = "重新开始"
 
@@ -161,6 +159,6 @@ offset_left = 144.0
 offset_top = 232.0
 offset_right = 432.0
 offset_bottom = 255.0
-theme_override_colors/font_color = Color(0.38464698, 5.8358535e-07, 1.6845763e-07, 1)
+theme_override_colors/font_color = Color(0.776471, 0.32549, 0.32549, 1)
 text = "此操作会清空存档，请谨慎使用"
 horizontal_alignment = 1

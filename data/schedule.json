@@ -1,5 +1,15 @@
 {
   "_comment": "时段 id 必须来自 data/timeslots.json。没写到的时段 = 该时段没有安排（会兜底成「平静的一天」）。值可以是固定事件 id，也可以是 random:池名，多池用逗号分隔（random:池A,池B），合并后随机抽一个，仍会按事件的 allowed_slots 过滤。",
+  "_default_day_comment": "_default_day 是「排期里没写到的周/日」的通用作息表。week_1 的 day_3~day_7、以及第二周之后的所有天都会用它，所以不会出现「只有第 1、2 天有事件，第 3 天开始全是平静的一天」这种断层。想给某一天特殊安排，就在对应 week_x/day_y 里写一份完整的 7 时段表（缺的时段仍会用 _default_day 补）。",
+  "_default_day": {
+    "morning": "random:discipline,daily_school",
+    "early_read": "random:daily_school,teacher,discipline",
+    "class_am": "random:daily_school,discipline,teacher",
+    "break": "random:daily_school,social,activity",
+    "class_pm": "random:daily_school,discipline,teacher",
+    "after_school": "random:social,activity,teacher,discipline",
+    "evening": "random:family"
+  },
   "week_1": {
     "day_1": {
       "morning": "random:discipline,daily_school",

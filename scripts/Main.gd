@@ -13,6 +13,16 @@ const AUTO_LOAD_ON_START := true
 ## 立场对决（战斗）场景。对决以覆盖层的形式挂在本场景上面，
 ## 这样教室、HUD 都还在，Dialogic 的选项层也画在它上面
 const BATTLE_SCENE := preload("res://scenes/Battle.tscn")
+## 数值飘字：「同学好感 +15」这种上飘提示
+const STAT_FLOAT_SCRIPT := preload("res://scripts/ui/stat_float.gd")
+## 数值 key -> 飘字里显示的中文名
+const STAT_DISPLAY_NAMES := {
+	"classmate_favor": "同学好感",
+	"grade": "成绩",
+	"chinese_teacher": "语文老师",
+	"math_teacher": "数学老师",
+	"reputation": "声望",
+}
 
 @onready var time_label: Label = $HUDContainer/HUD/TimeLabel
 @onready var stats_label: Label = $HUDContainer/HUD/StatsLabel
@@ -38,6 +48,10 @@ var _chosen_index: int = -1
 var _in_event := false
 ## 当前的战斗覆盖层（null = 没在战斗）
 var _battle: Control = null
+## 这场对决是不是「时段开始时 Buff 排队」的：打完后还要继续播本时段的事件
+var _battle_after_event := false
+## 飘字用的全屏层（代码创建，铺满屏幕，不挡点击）
+var _float_layer: Control = null
 
 
 func _ready() -> void:
@@ -50,6 +64,9 @@ func _ready() -> void:
 	dev_panel.hide()
 	menu_btn.pressed.connect(_on_menu_pressed)
 	_create_dev_battle_button()
+	_create_stat_float_layer()
+	# 选项结算后数值有变化 -> 屏幕上飘出「同学好感 +15」
+	EventManager.stat_changed.connect(_on_stat_changed)
 	# Dialogic 的选择子系统：玩家点下选项时告诉我们点的是第几个按钮
 	Dialogic.Choices.choice_selected.connect(_on_choice_selected)
 	# 时间线结束（含 [end_timeline]）时推进游戏时间
@@ -187,7 +204,12 @@ func _on_timeline_ended() -> void:
 	_refresh_hud()
 	# 选项里带 "battle" 就进入立场对决（对决结束后玩家再点「跳过空余时间」）
 	if not chosen.is_empty() and chosen.has("battle"):
+		_battle_after_event = false
 		start_battle(_build_battle_config(chosen["battle"]))
+		return
+
+	# Buff 到期等来源排队的对决：事件结束后接着打
+	if _try_start_pending_battle(false):
 		return
 
 	_show_idle_tip(TIP_SLOT_DONE)
@@ -200,6 +222,34 @@ func _show_idle_tip(headline: String) -> void:
 	slot_tip_label.text = HINT_NEXT_SLOT
 	tips_label.show()
 
+
+#endregion
+
+
+#region 数值飘字
+################################################################################
+
+## 全屏飘字层：铺满根 Control、鼠标穿透、层级压在 HUD 之上。
+## 用代码创建，场景里不用手动加节点。
+func _create_stat_float_layer() -> void:
+	_float_layer = Control.new()
+	_float_layer.name = "StatFloatLayer"
+	_float_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_float_layer.z_index = 20
+	add_child(_float_layer)
+	_float_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## 事件选项结算后数值有变化：屏幕上飘出「同学好感 +15 / 成绩 -4」
+func _on_stat_changed(stat_key: String, delta: float) -> void:
+	if is_zero_approx(delta) or _float_layer == null:
+		return
+	var viewport_size: Vector2 = get_viewport_rect().size
+	# 贴右上角：飘字右边缘离屏幕右边 28 像素，竖向下沿从 84 像素开始；
+	# 同一瞬间多条时由 stat_float 按出现顺序往下错开，不会叠在一起
+	var anchor_right_top := Vector2(viewport_size.x - 28.0, 84.0)
+	var display_name: String = str(STAT_DISPLAY_NAMES.get(stat_key, stat_key))
+	STAT_FLOAT_SCRIPT.spawn(_float_layer, display_name, delta, anchor_right_top)
 
 #endregion
 
@@ -233,6 +283,8 @@ func start_battle(config: Dictionary = {}) -> void:
 	_battle = BATTLE_SCENE.instantiate()
 	add_child(_battle)
 	_battle.battle_finished.connect(_on_battle_finished)
+	# 玩家点「收场」、战斗节点被释放后再继续主流程（放事件 / 排下一场）
+	_battle.tree_exited.connect(_on_battle_tree_exited)
 	# 对决期间不让点同学、不让推进时段
 	lobby.interaction_enabled = false
 	next_btn.disabled = true
@@ -248,30 +300,58 @@ func _build_battle_config(battle_data) -> Dictionary:
 	config.erase("battle")
 
 	# 玩家这一侧：职位取 GameState.current_position（开局是「组长」）
-	if not config.has("player"):
+	if not config.get("player") is Dictionary:
 		config["player"] = {
 			"name": "你",
 			"job": GameState.current_position,
 		}
 
-	# 对手这一侧：没写就按 enemy_job 去班里找一个真同学，找不到就随机挑
-	if not config.has("enemy"):
-		var enemy_job := str(data.get("enemy_job", ""))
-		config["enemy"] = _pick_enemy(enemy_job)
+	# 对手这一侧，三种写法都支持：
+	#   enemies:    [{name, job, skill, hp}]  直接给名单（老师之类不在同学池里的人这样写）
+	#   enemy_jobs: ["大班长", "纪律委员", ...] 按职位去班里找真人（找不到就用职位名当人名）
+	#   enemy / enemy_job: 单个对手（旧写法）
+	if not config.get("enemies") is Array:
+		var list := []
+		if config.get("enemy_jobs") is Array:
+			for job in config["enemy_jobs"]:
+				list.append(_pick_enemy(str(job)))
+		elif config.get("enemy") is Dictionary:
+			list.append(config["enemy"])
+		else:
+			list.append(_pick_enemy(str(data.get("enemy_job", ""))))
+		config["enemies"] = list
+	else:
+		# 写了 enemies 但只给了 job 的，把名字补上
+		for i in config["enemies"].size():
+			var item = config["enemies"][i]
+			if not item is Dictionary:
+				config["enemies"][i] = {"name": "对手", "job": ""}
+				continue
+			if str(item.get("name", "")) == "":
+				var picked: Dictionary = _pick_enemy(str(item.get("job", "")))
+				item["name"] = picked.get("name", "对手")
+
+	config.erase("enemy")
+	config.erase("enemy_job")
+	config.erase("enemy_jobs")
 
 	if not config.has("title"):
 		config["title"] = "立场对决"
 	return config
 
 
-## 从班里挑一个对手：优先职位匹配，没有就用随机同学
+## 从班里挑一个对手：优先职位匹配；没有这个职位的人时（比如语文老师）就用职位名当人名
 func _pick_enemy(job: String) -> Dictionary:
 	var candidates := []
 	for npc_id in GameState.npcs:
 		var npc: Dictionary = GameState.npcs[npc_id]
 		if job == "" or str(npc.get("job", "")) == job:
 			candidates.append(npc)
+
 	if candidates.is_empty():
+		# 老师这类不在同学名单里的职位：直接用职位名，别随便拉一个同学冒充
+		if job != "":
+			return {"name": job, "job": job}
 		candidates = GameState.npcs.values()
 
 	if candidates.is_empty():
@@ -286,39 +366,90 @@ func _pick_enemy(job: String) -> Dictionary:
 
 func _on_battle_finished(result: Dictionary) -> void:
 	print("[Main] 对决结束：%s（%s）" % [str(result.get("winner", "")), str(result.get("end_reason", ""))])
+	GameState.battle_active = false
+	_show_idle_tip("对决结束：%s" % str(result.get("end_reason", "")))
+	# 结算后的数值要立刻落盘
+	SaveManager.save_game()
+
+
+## 战斗节点已经释放（玩家点了「收场」）：恢复主界面，继续本时段的流程
+func _on_battle_tree_exited() -> void:
+	if not is_inside_tree():
+		return
 	_battle = null
 	GameState.battle_active = false
 	lobby.interaction_enabled = true
 	next_btn.disabled = false
 	_refresh_hud()
-	_show_idle_tip("对决结束：%s" % str(result.get("end_reason", "")))
-	# 结算后的数值要立刻落盘
-	SaveManager.save_game()
+
+	# 还有排队中的对决就先接着打（followup 状态一起带过去）
+	if _try_start_pending_battle(_battle_after_event):
+		return
+	# Buff 排队的那场打完了：继续播本时段本来该播的事件
+	if _battle_after_event:
+		_battle_after_event = false
+		_play_current_event()
+
+
+## 从待处理队列里取一场对决开打。
+## followup_event = true 表示这是「时段开始时排队」的，打完后还要继续播本时段事件。
+func _try_start_pending_battle(followup_event: bool) -> bool:
+	if GameState.pending_battles.is_empty():
+		return false
+	if _battle != null or GameState.battle_active:
+		return false
+	var data: Dictionary = GameState.pending_battles.pop_front()
+	_battle_after_event = followup_event
+	print("[Main] 开始排队中的对决：%s（剩 %d 场）"
+			% [str(data.get("title", "立场对决")), GameState.pending_battles.size()])
+	start_battle(_build_battle_config(data))
+	return true
 
 
 ## 开发者面板里的「练习对决」按钮：用来单独测试战斗，不用等事件
 func _on_dev_battle_pressed() -> void:
 	var jobs := ["纪律委员", "学习委员", "语文组长", "大班长", "平民"]
 	var job: String = jobs.pick_random()
-	start_battle({
+	start_battle(_build_battle_config({
 		"title": "练习对决",
 		"enemy_job": job,
 		"flavor": "你拦住了 %s，气氛一下紧张起来。" % job,
-	})
+	}))
 
 
-## 在开发者面板里补一个测试战斗用的按钮（挂在重新开始按钮下面）
+## 开发者面板里的「群战练习」按钮：三打一，用来试多人同时战斗
+func _on_dev_group_battle_pressed() -> void:
+	start_battle(_build_battle_config({
+		"title": "群战练习",
+		"enemy_jobs": ["纪律委员", "学习委员", "大班长"],
+		"enemy_hp": 4.0,
+		"flavor": "三个人堵在门口，摆明了今天不让你走。",
+	}))
+
+
+## 在开发者面板里补测试战斗用的按钮（挂在重新开始按钮下面）
 func _create_dev_battle_button() -> void:
 	if dev_panel == null:
 		return
 	var btn := Button.new()
 	btn.name = "BattleBtn"
 	btn.text = "练习对决"
+	btn.theme_type_variation = &"SecondaryButton"
 	btn.add_theme_font_size_override("font_size", 32)
 	btn.position = Vector2(208, 280)
 	btn.size = Vector2(260, 58)
 	btn.pressed.connect(_on_dev_battle_pressed)
 	dev_panel.add_child(btn)
+
+	var group_btn := Button.new()
+	group_btn.name = "GroupBattleBtn"
+	group_btn.text = "群战练习"
+	group_btn.theme_type_variation = &"SecondaryButton"
+	group_btn.add_theme_font_size_override("font_size", 32)
+	group_btn.position = Vector2(208, 348)
+	group_btn.size = Vector2(260, 58)
+	group_btn.pressed.connect(_on_dev_group_battle_pressed)
+	dev_panel.add_child(group_btn)
 
 #endregion
 
@@ -336,6 +467,9 @@ func _on_next_pressed() -> void:
 	_refresh_hud()
 	# 存档要在「时段已推进、事件还没播」这个时刻写，读档后才会从头播这一格的事件
 	SaveManager.save_game()
+	# 刚过去的时段里有 Buff 到期、排了一场对决：先打完再播本时段的事件
+	if _try_start_pending_battle(true):
+		return
 	_play_current_event()
 
 

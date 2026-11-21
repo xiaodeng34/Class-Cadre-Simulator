@@ -31,7 +31,7 @@ func _ready() -> void:
 	_check("Dialogic 弹出了 3 个出招选项", shown)
 	var core = _battle.get_core()
 	if core != null:
-		_check("大班长开局 6 点立场", is_equal_approx(float(core.player["hp"]), 6.0))
+		_check("大班长开局 12 点立场", is_equal_approx(float(core.player["hp"]), 12.0))
 		_check("战斗期间 battle_active = true", GameState.battle_active)
 
 	# 2. 超时自动出招

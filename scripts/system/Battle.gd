@@ -33,9 +33,10 @@ var _timer_lbl: Label = null
 var _player_name_lbl: Label = null
 var _player_hp_bar: ProgressBar = null
 var _player_hp_lbl: Label = null
-var _enemy_name_lbl: Label = null
-var _enemy_hp_bar: ProgressBar = null
-var _enemy_hp_lbl: Label = null
+## 对手区：群战时一行一个对手（name_lbl / bar / hp_lbl）
+var _top: ColorRect = null
+var _enemy_rows_root: Control = null
+var _enemy_rows: Array = []
 var _log_box: RichTextLabel = null
 var _result_panel: PanelContainer = null
 var _result_lbl: Label = null
@@ -87,15 +88,21 @@ func start(config: Dictionary = {}) -> void:
 		core.cfg["choice_time_limit"] = float(config["choice_time_limit"])
 
 	_title_lbl.text = str(config.get("title", "立场对决"))
+	_rebuild_enemy_rows()
 	_refresh_bars()
 	_refresh_round_label()
 	_log_line("[color=#ffd479]%s[/color]" % str(config.get("flavor", "你们四目相对，谁也不肯先退。")))
 	_log_line("规则：讲道理 克 施压，施压 克 拉拢，拉拢 克 讲道理；打满 %d 回合或一方立场值归零结束"
 			% core.max_rounds)
 
-	for side in [core.player, core.enemy]:
+	for side in [core.player]:
 		if str(side.get("skill_name", "")) != "":
 			_log_line("  · %s（%s）：%s" % [str(side["name"]), str(side["skill_name"]), str(side["skill_desc"])])
+	for side in core.enemies:
+		if str(side.get("skill_name", "")) != "":
+			_log_line("  · %s（%s）：%s" % [str(side["name"]), str(side["skill_name"]), str(side["skill_desc"])])
+	if core.is_multi():
+		_log_line("  · 你一个人对 %d 个人：每回合他们各自出招，你的一招会同时算到所有人身上" % core.enemies.size())
 
 	_begin_round()
 
@@ -182,8 +189,8 @@ func _on_timeout() -> void:
 
 
 func _resolve_round(player_strategy: String) -> void:
-	var enemy_strategy: String = core.pick_enemy_strategy()
-	var round_info: Dictionary = core.resolve_round(player_strategy, enemy_strategy)
+	var enemy_strategies: Array = core.pick_enemy_strategies()
+	var round_info: Dictionary = core.resolve_round(player_strategy, enemy_strategies)
 	for line in core.format_round(round_info):
 		_log_line(line)
 	_refresh_bars()
@@ -240,31 +247,34 @@ func _build_ui() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 
-	# 顶部信息条
-	var top := ColorRect.new()
-	top.color = Color(0.06, 0.07, 0.10, 0.92)
-	top.anchor_left = 0.0
-	top.anchor_right = 1.0
-	top.anchor_top = 0.0
-	top.anchor_bottom = 0.0
-	top.offset_left = 0.0
-	top.offset_right = 0.0
-	top.offset_top = 0.0
-	top.offset_bottom = 276.0
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(top)
+	# 顶部信息条（高度按对手人数在 _rebuild_enemy_rows() 里重算）
+	_top = ColorRect.new()
+	_top.color = Color(0.06, 0.07, 0.10, 0.92)
+	_top.anchor_left = 0.0
+	_top.anchor_right = 1.0
+	_top.anchor_top = 0.0
+	_top.anchor_bottom = 0.0
+	_top.offset_left = 0.0
+	_top.offset_right = 0.0
+	_top.offset_top = 0.0
+	_top.offset_bottom = 276.0
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_top)
 
-	_title_lbl = _make_label(top, Rect2(40, 12, 1100, 40), 34, Color(1.0, 0.85, 0.47))
-	_round_lbl = _make_label(top, Rect2(40, 58, 520, 34), 26, Color(0.85, 0.88, 0.95))
-	_timer_lbl = _make_label(top, Rect2(560, 58, 520, 34), 26, Color(1.0, 0.62, 0.42))
+	_title_lbl = _make_label(_top, Rect2(40, 12, 1500, 40), 34, Color(1.0, 0.85, 0.47))
+	_round_lbl = _make_label(_top, Rect2(40, 58, 520, 34), 26, Color(0.85, 0.88, 0.95))
+	_timer_lbl = _make_label(_top, Rect2(560, 58, 900, 34), 26, Color(1.0, 0.62, 0.42))
 
-	_player_name_lbl = _make_label(top, Rect2(40, 106, 900, 34), 28, Color(0.85, 0.95, 1.0))
-	_player_hp_bar = _make_bar(top, Rect2(40, 146, 700, 26))
-	_player_hp_lbl = _make_label(top, Rect2(760, 140, 240, 34), 28, Color(0.85, 0.95, 1.0))
+	_player_name_lbl = _make_label(_top, Rect2(40, 106, 900, 34), 28, Color(0.85, 0.95, 1.0))
+	_player_hp_bar = _make_bar(_top, Rect2(40, 146, 700, 26))
+	_player_hp_lbl = _make_label(_top, Rect2(760, 140, 240, 34), 28, Color(0.85, 0.95, 1.0))
 
-	_enemy_name_lbl = _make_label(top, Rect2(40, 184, 900, 34), 28, Color(1.0, 0.85, 0.85))
-	_enemy_hp_bar = _make_bar(top, Rect2(40, 224, 700, 26))
-	_enemy_hp_lbl = _make_label(top, Rect2(760, 218, 240, 34), 28, Color(1.0, 0.85, 0.85))
+	# 对手区：每个对手一行，内容在 _rebuild_enemy_rows() 里按人数生成
+	_enemy_rows_root = Control.new()
+	_enemy_rows_root.name = "EnemyRows"
+	_enemy_rows_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_enemy_rows_root.position = Vector2(0, 184)
+	_top.add_child(_enemy_rows_root)
 
 	# 底部战斗日志
 	var log_bg := ColorRect.new()
@@ -322,11 +332,16 @@ func _build_ui() -> void:
 	_result_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_result_lbl.add_theme_font_size_override("font_size", 32)
+	# 结算面板是深色底，主题里 Label 默认是深灰字，这里必须改成浅色，否则看不清
+	_result_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98))
+	_result_lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.6))
+	_result_lbl.add_theme_constant_override("outline_size", 2)
 	_result_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(_result_lbl)
 
 	_close_btn = Button.new()
 	_close_btn.text = "收场"
+	_close_btn.theme_type_variation = &"PrimaryButton"
 	_close_btn.add_theme_font_size_override("font_size", 30)
 	_close_btn.custom_minimum_size = Vector2(0, 64)
 	_close_btn.pressed.connect(_on_close_pressed)
@@ -357,6 +372,31 @@ func _make_bar(parent: Control, rect: Rect2) -> ProgressBar:
 	return bar
 
 
+## 按对手人数重建顶部对手行（单挑 1 行，群战 N 行）
+func _rebuild_enemy_rows() -> void:
+	if _enemy_rows_root == null or core == null:
+		return
+	for child in _enemy_rows_root.get_children():
+		child.queue_free()
+	_enemy_rows.clear()
+
+	var count: int = maxi(1, core.enemies.size())
+	for i in count:
+		var row := Control.new()
+		row.name = "EnemyRow%d" % i
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.position = Vector2(0, i * 40)
+		_enemy_rows_root.add_child(row)
+
+		var name_lbl := _make_label(row, Rect2(40, 0, 560, 32), 24, Color(1.0, 0.85, 0.85))
+		var bar := _make_bar(row, Rect2(620, 4, 700, 22))
+		var hp_lbl := _make_label(row, Rect2(1340, 0, 460, 32), 24, Color(1.0, 0.85, 0.85))
+		_enemy_rows.append({"name": name_lbl, "bar": bar, "hp": hp_lbl})
+
+	# 顶部信息条按行数变高
+	_top.offset_bottom = 184.0 + count * 40.0 + 12.0
+
+
 func _refresh_bars() -> void:
 	if core == null:
 		return
@@ -365,13 +405,30 @@ func _refresh_bars() -> void:
 		str(core.player.get("job", "无职位")),
 		_skill_suffix(core.player),
 	]
-	_enemy_name_lbl.text = "%s · %s%s" % [
-		str(core.enemy.get("name", "对手")),
-		str(core.enemy.get("job", "无职位")),
-		_skill_suffix(core.enemy),
-	]
 	_apply_bar(_player_hp_bar, _player_hp_lbl, core.player)
-	_apply_bar(_enemy_hp_bar, _enemy_hp_lbl, core.enemy)
+
+	# 对手：把每一行对上 enemies 里对应的人
+	for i in core.enemies.size():
+		if i >= _enemy_rows.size():
+			break
+		var en: Dictionary = core.enemies[i]
+		var row: Dictionary = _enemy_rows[i]
+		var name_lbl: Label = row["name"]
+		var bar: ProgressBar = row["bar"]
+		var hp_lbl: Label = row["hp"]
+		var suffix := _skill_suffix(en)
+		if float(en.get("hp", 0.0)) <= 0.0:
+			suffix += "（已出局）"
+		name_lbl.text = "%s · %s%s" % [
+			str(en.get("name", "对手")),
+			str(en.get("job", "无职位")),
+			suffix,
+		]
+		_apply_bar(bar, hp_lbl, en)
+		if float(en.get("hp", 0.0)) <= 0.0:
+			name_lbl.add_theme_color_override("font_color", Color(0.55, 0.55, 0.6))
+		else:
+			name_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.85))
 
 
 func _skill_suffix(side: Dictionary) -> String:

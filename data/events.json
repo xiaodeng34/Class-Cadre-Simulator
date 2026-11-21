@@ -50,7 +50,15 @@
         "text": "帮他遮掩",
         "effects": {"classmate_favor": 10.0, "chinese_teacher": -5.0},
         "buffs": [
-          {"buff_id": "buff_loyalty_doubt", "duration_hours": 12, "trigger_on_expire": "e_conflict_teacher_check"}
+          {
+            "buff_id": "buff_loyalty_doubt", "duration_hours": 12,
+            "trigger_on_expire": "e_conflict_teacher_check",
+            "trigger_battle": {
+              "title": "替人隐瞒的代价",
+              "enemy_job": "纪律委员",
+              "flavor": "被你瞒过去的那件事传到了纪律委员耳朵里，他拦住你：今天得说清楚你站哪边。"
+            }
+          }
         ]
       },
       { "text": "实话实说", "effects": {"chinese_teacher": 10.0, "classmate_favor": -15.0} }
@@ -140,7 +148,15 @@
         "effects": {"classmate_favor": 12.0, "chinese_teacher": -8.0},
         "add_flags": ["covered_friend"],
         "buffs": [
-          {"buff_id": "buff_loyalty_doubt", "duration_hours": 24, "trigger_on_expire": "e_conflict_teacher_check"}
+          {
+            "buff_id": "buff_loyalty_doubt", "duration_hours": 24,
+            "trigger_on_expire": "e_conflict_teacher_check",
+            "trigger_battle": {
+              "title": "替人隐瞒的代价",
+              "enemy_job": "纪律委员",
+              "flavor": "你替 {friend_name} 瞒的事在班里传开了，纪律委员把你叫到楼梯口，要你当面给个说法。"
+            }
+          }
         ]
       },
       { "text": "劝他坦白", "effects": {"classmate_favor": -5.0, "chinese_teacher": 8.0, "reputation": 5.0} }
@@ -186,14 +202,30 @@
         "text": "站A这边",
         "effects": {"classmate_favor": 5.0, "reputation": 3.0},
         "buffs": [
-          {"buff_id": "buff_resentment", "duration_hours": 36, "trigger_on_expire": "e_resentment_payback"}
+          {
+            "buff_id": "buff_resentment", "duration_hours": 36,
+            "trigger_on_expire": "e_resentment_payback",
+            "trigger_battle": {
+              "title": "记恨的上门",
+              "enemy_job": "平民",
+              "flavor": "当初被你压过的那个人带着几个人堵在楼梯口，摆明了要讨个说法。"
+            }
+          }
         ]
       },
       {
         "text": "站B这边",
         "effects": {"classmate_favor": -5.0, "reputation": 3.0},
         "buffs": [
-          {"buff_id": "buff_resentment", "duration_hours": 36, "trigger_on_expire": "e_resentment_payback"}
+          {
+            "buff_id": "buff_resentment", "duration_hours": 36,
+            "trigger_on_expire": "e_resentment_payback",
+            "trigger_battle": {
+              "title": "记恨的上门",
+              "enemy_job": "平民",
+              "flavor": "当初被你压过的那个人带着几个人堵在楼梯口，摆明了要讨个说法。"
+            }
+          }
         ]
       },
       { "text": "和稀泥", "effects": {"classmate_favor": -8.0, "reputation": -5.0} }
@@ -318,6 +350,70 @@
         }
       },
       { "text": "退一步算了", "effects": {"classmate_favor": -3.0, "reputation": -5.0} }
+    ]
+  },
+  "e_teacher_chinese_showdown": {
+    "allowed_slots": ["morning", "early_read", "class_am", "break", "class_pm", "after_school"],
+    "trigger": {"stat": "chinese_teacher", "below": 20.0, "cooldown_days": 2},
+    "title": "语文老师的最后通牒",
+    "desc": "语文老师把教案往讲台上一放：你最近到底在干什么？今天把话说清楚。",
+    "options": [
+      {
+        "text": "当面顶回去",
+        "effects": {"reputation": 2.0},
+        "battle": {
+          "title": "讲台前的对峙",
+          "flavor": "语文老师抱着胳膊站在讲台前，全班都安静下来。这一回，你得自己把立场讲明白。",
+          "enemies": [{"name": "语文老师", "job": "语文老师"}],
+          "choice_time_limit": 10.0,
+          "win_effects": {"chinese_teacher": 10.0, "reputation": 5.0},
+          "lose_effects": {"chinese_teacher": -5.0, "reputation": -8.0}
+        }
+      },
+      { "text": "低头认错", "effects": {"chinese_teacher": 8.0, "reputation": -5.0, "classmate_favor": -3.0} }
+    ]
+  },
+  "e_teacher_math_showdown": {
+    "allowed_slots": ["morning", "class_am", "break", "class_pm", "after_school"],
+    "trigger": {"stat": "math_teacher", "below": 20.0, "cooldown_days": 2},
+    "title": "数学老师的追问",
+    "desc": "数学老师把本子推到你面前：这道题你根本没听吧？先把你的态度说清楚。",
+    "options": [
+      {
+        "text": "据理力争",
+        "effects": {"reputation": 2.0},
+        "battle": {
+          "title": "黑板前的据理力争",
+          "flavor": "数学老师敲了敲黑板：那你上来讲。全班的目光都落到你身上。",
+          "enemies": [{"name": "数学老师", "job": "数学老师"}],
+          "choice_time_limit": 10.0,
+          "win_effects": {"math_teacher": 10.0, "reputation": 5.0},
+          "lose_effects": {"math_teacher": -5.0, "reputation": -8.0}
+        }
+      },
+      { "text": "低头认错", "effects": {"math_teacher": 8.0, "reputation": -5.0, "classmate_favor": -3.0} }
+    ]
+  },
+  "e_class_cadres_showdown": {
+    "allowed_slots": ["break", "class_pm", "after_school"],
+    "trigger": {"stat": "classmate_favor", "below": 25.0, "cooldown_days": 2},
+    "title": "全班班干部的围堵",
+    "desc": "几个班干部把你堵在教室后门：班长，这阵子大家对你意见很大，今天你得给个说法。",
+    "options": [
+      {
+        "text": "一个人硬刚到底",
+        "effects": {"reputation": 2.0},
+        "battle": {
+          "title": "全班班干部的围堵",
+          "enemy_jobs": ["大班长", "副班长", "学习委员", "纪律委员", "体育委员"],
+          "enemy_hp": 3.0,
+          "flavor": "五个人围成一圈，谁也不打算先让开。你只有一张嘴，得同时说赢所有人。",
+          "choice_time_limit": 10.0,
+          "win_effects": {"classmate_favor": 10.0, "reputation": 8.0},
+          "lose_effects": {"classmate_favor": -5.0, "reputation": -6.0}
+        }
+      },
+      { "text": "服软低头", "effects": {"classmate_favor": 5.0, "reputation": -10.0} }
     ]
   },
   "e_resentment_payback": {

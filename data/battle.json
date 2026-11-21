@@ -1,14 +1,17 @@
 {
   "_comment": "战斗（立场对决）数据表。规则层在 scripts/system/battle_core.gd 里，只读这份数据，方便后续调参。",
-  "initial_hp": 5.0,
-  "max_rounds": 3,
+  "_comment_multi": "群战：一场战斗可以有多个对手（events.json 里写 enemies 数组或 enemy_jobs 数组）。每个对手独立立场值；被多人同时压住时，第一个人按正常伤害算，之后每人只补 extra_enemy_damage，整回合合计不超过 max_incoming_per_round。enemy_hp 可以给群战单独设敌方初始立场值（默认同 initial_hp）。",
+  "initial_hp": 10.0,
+  "max_rounds": 10,
   "choice_time_limit": 10.0,
   "timeout_strategy": "",
   "base_damage": 1.0,
   "counter_bonus": 1.0,
   "discipline_bonus": 1.0,
-  "leader_heal": 0.5,
-  "monitor_bonus": 1.0,
+  "leader_heal": 1.0,
+  "monitor_bonus": 2.0,
+  "extra_enemy_damage": 1.0,
+  "max_incoming_per_round": 4.0,
 
   "strategies": [
     { "id": "reason",   "name": "讲道理", "beats": "pressure", "desc": "克制「施压」" },
@@ -22,7 +25,9 @@
     "组长": "leader",
     "语文组长": "leader",
     "数学组长": "leader",
-    "大班长": "monitor"
+    "大班长": "monitor",
+    "语文老师": "authority",
+    "数学老师": "authority"
   },
 
   "skills": {
@@ -36,11 +41,15 @@
     },
     "leader": {
       "name": "笼络人心",
-      "desc": "己方出「拉拢」后，每次出招后自身恢复 0.5 点立场值（不超过上限）"
+      "desc": "己方出「拉拢」后，每次出招后自身恢复 1 点立场值（不超过上限）"
     },
     "monitor": {
       "name": "班长光环",
-      "desc": "开局立场值 +1（上限也提到 6 点）"
+      "desc": "开局立场值 +2（上限也提到 12 点）"
+    },
+    "authority": {
+      "name": "师道威严",
+      "desc": "开局立场值 +2；出「施压」获胜或平局时，额外扣对方 1 点立场值"
     }
   },
 
@@ -49,7 +58,9 @@
     "学习委员": { "reason": 0.6, "pressure": 0.2, "lure": 0.2 },
     "语文组长": { "reason": 0.2, "pressure": 0.2, "lure": 0.6 },
     "数学组长": { "reason": 0.2, "pressure": 0.2, "lure": 0.6 },
-    "大班长":   { "reason": 0.34, "pressure": 0.33, "lure": 0.33 }
+    "大班长":   { "reason": 0.34, "pressure": 0.33, "lure": 0.33 },
+    "语文老师": { "reason": 0.5, "pressure": 0.4, "lure": 0.1 },
+    "数学老师": { "reason": 0.5, "pressure": 0.4, "lure": 0.1 }
   },
   "ai_default_weights": { "reason": 0.34, "pressure": 0.33, "lure": 0.33 },
 

@@ -1,8 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://n7sie48xkyjy"]
 
-[ext_resource type="Script" path="res://scripts/system/Battle.gd" id="1_battle"]
+[ext_resource type="Script" uid="uid://cg4qa7ehx7jcp" path="res://scripts/system/Battle.gd" id="1_battle"]
 
-[node name="Battle" type="Control"]
+[node name="Battle" type="Control" unique_id=1295024525]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
