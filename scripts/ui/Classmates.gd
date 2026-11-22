@@ -25,6 +25,8 @@ const COLOR_HIGH := Color(0.258824, 0.521569, 0.337255)
 
 ## 场景里预摆好的 40 张卡（顺序即显示顺序）
 var _cards: Array = []
+## 头像贴图缓存（路径 -> Texture2D），免得每次打开都重新读盘
+var _portrait_cache := {}
 
 
 func _ready() -> void:
@@ -74,14 +76,36 @@ func _fill_card(card: Control, npc: Dictionary) -> void:
 	var favor_label: Label = card.get_node("Body/Info/Favor")
 	var portrait: TextureRect = card.get_node("Body/Portrait")
 
-	name_label.text = str(npc.get("name", "同学"))
+	# 资本家也在名单里，但他有独立立绘；对外统一只显示「资本家」这个职位名
+	var is_capitalist := str(npc.get("job", "")) == GameState.CAPITALIST_JOB
+	name_label.text = GameState.CAPITALIST_JOB if is_capitalist else str(npc.get("name", "同学"))
 	job_label.text = str(npc.get("job", "平民"))
 
 	var favor: int = roundi(float(npc.get("favor", GameState.NPC_DEFAULT_FAVOR)))
 	favor_label.text = "好感 %d" % favor
 	_paint_favor(favor_label, favor)
 
-	portrait.texture = PORTRAIT_GIRL if str(npc.get("gender", "")) == "girl" else PORTRAIT_BOY
+	portrait.texture = _portrait_for(npc)
+
+
+## 头像：名单里带了 portrait 的用他自己的（资本家用专属立绘），
+## 新加的图可能还没被编辑器 import，所以加载失败就直接读 png
+func _portrait_for(npc: Dictionary) -> Texture2D:
+	var path := str(npc.get("portrait", ""))
+	if path != "":
+		if _portrait_cache.has(path):
+			return _portrait_cache[path]
+		var tex: Texture2D = null
+		if ResourceLoader.exists(path):
+			tex = load(path) as Texture2D
+		if tex == null:
+			var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+			if img != null and not img.is_empty():
+				tex = ImageTexture.create_from_image(img)
+		if tex != null:
+			_portrait_cache[path] = tex
+			return tex
+	return PORTRAIT_GIRL if str(npc.get("gender", "")) == "girl" else PORTRAIT_BOY
 
 
 ## 好感度按高低染色；中间区间回到主题默认色

@@ -19,6 +19,10 @@ const STAT_FLOAT_SCRIPT := preload("res://scripts/ui/stat_float.gd")
 const PROFILE_SCENE := preload("res://scenes/Profile.tscn")
 ## 同学录（覆盖层，节点全在 scenes/Classmates.tscn 里）
 const CLASSMATES_SCENE := preload("res://scenes/Classmates.tscn")
+## 资本家面板：点大厅里的资本家弹出，交互一次解锁「金融」按钮
+const CAPITALIST_SCENE := preload("res://scenes/Capitalist.tscn")
+## 金融面板：班费 / 零食余额 + 近三天流水
+const FINANCE_SCENE := preload("res://scenes/Finance.tscn")
 ## 数值 key -> 飘字里显示的中文名
 const STAT_DISPLAY_NAMES := {
 	"classmate_favor": "同学好感",
@@ -39,6 +43,8 @@ const STAT_DISPLAY_NAMES := {
 @onready var profile_btn: Button = $BottomContainer/BottomBar/ProfileBtn
 ## 「个人主页」旁边的「同学录」按钮
 @onready var classmates_btn: Button = $BottomContainer/BottomBar/ClassmatesBtn
+## 「同学录」旁边的「金融」按钮：和资本家交互过一次才解锁
+@onready var finance_btn: Button = $BottomContainer/BottomBar/FinanceBtn
 ## 大厅（教室）场景实例，负责把同学摆到教室里
 @onready var lobby: Node2D = $Lobby
 ## 「重新开始」按钮现在放在 DevContral（开发者模式面板）里。
@@ -65,12 +71,16 @@ var _float_layer: Control = null
 var _profile: Control = null
 ## 当前打开的同学录（null = 没开）。场景根是 CanvasLayer，所以类型写成 Node
 var _classmates: Node = null
+## 当前打开的资本家面板 / 金融面板（scene 根都是 CanvasLayer）
+var _capitalist: Node = null
+var _finance: Node = null
 
 
 func _ready() -> void:
 	next_btn.pressed.connect(_on_next_pressed)
 	profile_btn.pressed.connect(_on_profile_pressed)
 	classmates_btn.pressed.connect(_on_classmates_pressed)
+	finance_btn.pressed.connect(_on_finance_pressed)
 	if restart_btn != null:
 		restart_btn.pressed.connect(_on_restart_pressed)
 	else:
@@ -88,6 +98,8 @@ func _ready() -> void:
 	Dialogic.timeline_ended.connect(_on_timeline_ended)
 	# 大厅里点了某个同学
 	lobby.request_npc_interaction.connect(_on_npc_interaction)
+	# 大厅里点了资本家：打开金融玩法面板，并解锁「金融」按钮
+	lobby.request_capitalist_interaction.connect(_on_capitalist_interaction)
 
 	# 读档（如果之前玩过）
 	if AUTO_LOAD_ON_START and SaveManager.has_save():
@@ -100,6 +112,8 @@ func _ready() -> void:
 
 	# 老存档里的同学没有单人好感：按存档当时的数值补齐，再把平均值同步到 HUD
 	GameState.ensure_npc_favors()
+	# 金融玩法：老存档没有班费 / 零食流水，这里补一份开局记录
+	GameState.ensure_finance()
 
 	_refresh_hud()
 	# 按当前时段换大厅背景（早上/下午教室、晚上卧室）
@@ -321,6 +335,62 @@ func _on_classmates_closed() -> void:
 #endregion
 
 
+#region 金融
+################################################################################
+
+## 大厅里点了资本家：打开金融玩法面板。
+## 打开即算「交互过一次」，Capitalist 面板会把它写进 GameState 并解锁「金融」按钮。
+func _on_capitalist_interaction(_data: Dictionary) -> void:
+	if _in_event or GameState.battle_active:
+		return
+	# 金融玩法从组长以上才开：职位不够的时候资本家不跟你谈正事
+	if not GameState.can_use_finance():
+		_show_idle_tip(GameState.get_finance_lock_tip())
+		return
+	if _capitalist != null and is_instance_valid(_capitalist):
+		return
+	_capitalist = CAPITALIST_SCENE.instantiate()
+	add_child(_capitalist)
+	_capitalist.tree_exited.connect(_on_capitalist_closed)
+	_refresh_finance_btn()
+
+
+func _on_capitalist_closed() -> void:
+	_capitalist = null
+	_refresh_finance_btn()
+
+
+## 底部「金融」按钮：没和资本家交互过时是禁用的（这里再兜一层，防代码直接调）
+func _on_finance_pressed() -> void:
+	# 金融玩法组长以上才有入口；班费内容（余额 / 流水 / 兑换）在面板里再锁一层
+	if not GameState.can_use_finance():
+		_show_idle_tip(GameState.get_finance_lock_tip())
+		return
+	if not GameState.met_capitalist:
+		_show_idle_tip("先在课间找资本家聊聊，才能打开金融")
+		return
+	if _finance != null and is_instance_valid(_finance):
+		_finance.queue_free()
+		_finance = null
+		return
+	GameState.ensure_finance()
+	_finance = FINANCE_SCENE.instantiate()
+	add_child(_finance)
+	_finance.tree_exited.connect(_on_finance_closed)
+
+
+func _on_finance_closed() -> void:
+	_finance = null
+
+
+## 「金融」按钮的可用状态：既要职位到组长以上，又要和资本家交互过
+func _refresh_finance_btn() -> void:
+	if finance_btn != null:
+		finance_btn.disabled = not (GameState.can_use_finance() and GameState.met_capitalist)
+
+#endregion
+
+
 #region 大厅交互
 ################################################################################
 
@@ -330,8 +400,8 @@ func _on_classmates_closed() -> void:
 func _on_npc_interaction(npc_data: Dictionary) -> void:
 	if _in_event or GameState.battle_active:
 		return
-	var npc_name: String = str(npc_data.get("name", "同学"))
-	tips_label.text = "「%s」：班长，有事吗？" % npc_name
+	# 称呼跟着玩家当前职位走：「心理委员，有啥事？」；没官职才叫「同学」
+	tips_label.text = "%s，有啥事？" % GameState.get_address_title()
 	slot_tip_label.text = HINT_NEXT_SLOT
 	tips_label.show()
 
@@ -560,10 +630,11 @@ func _on_restart_pressed() -> void:
 
 
 func _refresh_hud() -> void:
-	time_label.text = "第 %d 周 · 第 %d 天 · %s" % [
+	time_label.text = "第 %d 周 · 第 %d 天 · %s · %s" % [
 		GameState.current_week,
 		GameState.current_day,
 		EventManager.get_slot_name(GameState.current_slot),
+		GameState.current_position,
 	]
 
 	_refresh_day_progress()
@@ -578,6 +649,7 @@ func _refresh_hud() -> void:
 	]
 	# 这一行比较长，场景里默认 64 号字会溢出，这里缩到 32
 	stats_label.add_theme_font_size_override("font_size", 32)
+	_refresh_finance_btn()
 
 
 ## 进度条：显示这一天还剩多少（一天第一个时段 100% → 最后一个时段最低）

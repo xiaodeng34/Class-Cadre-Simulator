@@ -139,6 +139,14 @@ theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 40
 text = "同学录"
 
+[node name="FinanceBtn" type="Button" parent="BottomContainer/BottomBar" unique_id=911976646]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 40
+disabled = true
+text = "金融"
+
 [node name="DevContral" type="Control" parent="." unique_id=864753666]
 anchors_preset = 0
 offset_top = 176.0

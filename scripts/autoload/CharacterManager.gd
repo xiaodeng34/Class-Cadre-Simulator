@@ -9,6 +9,10 @@ const INITIAL_FAVOR_MIN := 35.0
 const INITIAL_FAVOR_MAX := 85.0
 const INITIAL_FAVOR_AVERAGE := 60.0
 
+## 资本家：班上的一个固定职位（见 data/positions.json），同样算同学：
+## 有名字、有独立好感、会出现在同学录里，但大厅和界面上统一只显示「资本家」。
+## 立绘路径见 GameState.CAPITALIST_PORTRAIT。
+
 var pool_data = {}
 var position_data = {}
 
@@ -73,12 +77,18 @@ func generate_class_npcs(count: int = NPC_COUNT):
 	for i in range(count):
 		var is_boy = randi() % 2 == 0
 		var full_name := _random_name(is_boy, used_names)
-		var portrait = pool_data["boy_portraits"].pick_random() if is_boy else pool_data["girl_portraits"].pick_random()
-
 		var job: Dictionary = roster[i]
+		var job_name := str(job["job"])
+		# 资本家也用一套专属立绘，不走男女同学池
+		var is_capitalist := job_name == GameState.CAPITALIST_JOB
+		var portrait = GameState.CAPITALIST_PORTRAIT if is_capitalist else (
+				pool_data["boy_portraits"].pick_random() if is_boy
+				else pool_data["girl_portraits"].pick_random())
+
 		var npc_id = "npc_" + str(i)
 		GameState.npcs[npc_id] = {
 			"name": full_name,
+			"is_capitalist": is_capitalist,
 			"portrait": portrait,
 			"gender": "boy" if is_boy else "girl",
 			"job": job["job"],

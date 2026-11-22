@@ -48,16 +48,16 @@ const MOD_README := """【Class Cadre Simulator · 模组事件目录】
                 chinese_teacher 语文老师 / math_teacher 数学老师 / reputation 声望
 
   trigger       条件触发（可省）：写了这个就不再靠随机池，改成「数值跌破阈值时」自动播。
-                {"stat": "chinese_teacher", "below": 20.0, "cooldown_days": 2}
+				{"stat": "chinese_teacher", "below": 20.0, "cooldown_days": 2}
                 stat 是上面五个数值之一；below 是阈值（低于它才触发）；
                 cooldown_days 是触发后多少天内不再触发。
 
   battle        选项里的立场对决（可省）：写在这个选项里，选它就直接开打。
-                · enemies:    [{"name": "语文老师", "job": "语文老师"}]
+				· enemies:    [{"name": "语文老师", "job": "语文老师"}]
                               直接写对手名单，老师这种不在同学池里的人也能上场
-                · enemy_jobs: ["大班长", "纪律委员"]
+				· enemy_jobs: ["大班长", "纪律委员"]
                               按职位去班里找真同学（找不到就把职位名当人名）
-                · enemy_job:  "纪律委员"        旧写法，单个对手
+				· enemy_job:  "纪律委员"        旧写法，单个对手
                 · enemy_hp:   3.0               群战时敌方每人的初始立场值
                 · win_effects / lose_effects    这一场输赢额外改的五维数值
                 · choice_time_limit: 10.0       出招限时（秒，0 = 不限时）

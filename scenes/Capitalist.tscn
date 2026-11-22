@@ -1,0 +1,163 @@
+[gd_scene format=3 uid="uid://u86q5np5ofa"]
+
+[ext_resource type="Script" uid="uid://d3won0d80hf6f" path="res://scripts/ui/Capitalist.gd" id="1_capitalist"]
+
+[node name="Capitalist" type="CanvasLayer" unique_id=120364077]
+layer = 100
+
+[node name="Root" type="Control" parent="." unique_id=918450203]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_capitalist")
+
+[node name="Dim" type="ColorRect" parent="Root" unique_id=279005721]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0862745, 0.105882, 0.552941)
+
+[node name="Card" type="Panel" parent="Root" unique_id=1943913455]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -550.0
+offset_top = -350.0
+offset_right = 550.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Root/Card" unique_id=1535759658]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 16.0
+offset_right = 1060.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 44
+text = "资本家"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Portrait" type="TextureRect" parent="Root/Card" unique_id=2077951116]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 100.0
+offset_right = 380.0
+offset_bottom = 640.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Desc" type="Label" parent="Root/Card" unique_id=1489130315]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 100.0
+offset_right = 1060.0
+offset_bottom = 190.0
+theme_override_font_sizes/font_size = 26
+text = "「钱不是万能的，但没有钱是万万不能的。零食放在兜里只会变少，投给我，每天都能涨。」"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DealLabel" type="Label" parent="Root/Card" unique_id=1930451201]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 196.0
+offset_right = 1060.0
+offset_bottom = 240.0
+theme_override_colors/font_color = Color(0.258824, 0.521569, 0.337255, 1)
+theme_override_font_sizes/font_size = 26
+text = "好感 60 ｜ 今天商议的回报率 20%/天 ｜ 5 零食起投"
+vertical_alignment = 1
+
+[node name="AmountLabel" type="Label" parent="Root/Card" unique_id=1930451202]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 244.0
+offset_right = 1060.0
+offset_bottom = 288.0
+theme_override_font_sizes/font_size = 28
+text = "你手上的零食：10"
+vertical_alignment = 1
+
+[node name="Invest5Btn" type="Button" parent="Root/Card" unique_id=1930451203]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 296.0
+offset_right = 620.0
+offset_bottom = 360.0
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 28
+text = "投 5 零食"
+
+[node name="Invest10Btn" type="Button" parent="Root/Card" unique_id=1930451204]
+layout_mode = 0
+offset_left = 632.0
+offset_top = 296.0
+offset_right = 842.0
+offset_bottom = 360.0
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 28
+text = "投 10 零食"
+
+[node name="InvestAllBtn" type="Button" parent="Root/Card" unique_id=1930451205]
+layout_mode = 0
+offset_left = 854.0
+offset_top = 296.0
+offset_right = 1060.0
+offset_bottom = 360.0
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 28
+text = "全投"
+
+[node name="ResultLabel" type="Label" parent="Root/Card" unique_id=1930451206]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 368.0
+offset_right = 1060.0
+offset_bottom = 480.0
+theme_override_font_sizes/font_size = 24
+text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NoteLabel" type="Label" parent="Root/Card" unique_id=2074550223]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 486.0
+offset_right = 1060.0
+offset_bottom = 560.0
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 22
+text = "投资每天结算一次价格，可能被老师发现（本钱与收益全部没收）；
+对资本家的好感低于 30 时，他会卷款跑路。"
+autowrap_mode = 3
+
+[node name="UnlockLabel" type="Label" parent="Root/Card" unique_id=875863528]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 564.0
+offset_right = 780.0
+offset_bottom = 612.0
+theme_override_colors/font_color = Color(0.258824, 0.521569, 0.337255, 1)
+theme_override_font_sizes/font_size = 24
+text = "已解锁大厅底部的「金融」按钮"
+vertical_alignment = 1
+
+[node name="CloseBtn" type="Button" parent="Root/Card" unique_id=1130739124]
+layout_mode = 0
+offset_left = 800.0
+offset_top = 614.0
+offset_right = 1060.0
+offset_bottom = 682.0
+theme_override_font_sizes/font_size = 32
+text = "关闭"

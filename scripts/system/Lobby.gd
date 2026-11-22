@@ -5,6 +5,11 @@ extends Node2D
 ## 这里只管表现，不碰游戏数据结算。
 
 signal request_npc_interaction(npc_data: Dictionary)
+## 点了资本家（金融玩法的入口）
+signal request_capitalist_interaction(capitalist_data: Dictionary)
+
+## 资本家的立绘固定用这张
+const CAPITALIST_PORTRAIT := "res://assets/portraits/capitalist.png"
 
 ## 场上最多同时出现几个人
 const MAX_NPCS = 3
@@ -36,6 +41,11 @@ const STUDENTS_SLOT_ID := "break"
 
 @onready var npc_container: Node2D = $NPCContainer
 @onready var background: Sprite2D = $Background
+## 资本家：和同学一样摆在 NPCContainer 里参与 y_sort，只有课间才出现
+## （见 refresh_for_current_slot）。他的节点不归 clear_npcs 管，一直留在场上复用。
+@onready var capitalist: Node2D = $NPCContainer/Capitalist
+@onready var capitalist_visual: Node2D = $NPCContainer/Capitalist/Visual
+@onready var capitalist_sprite: Sprite2D = $NPCContainer/Capitalist/Visual/Sprite
 
 ## 已加载过的背景贴图缓存（路径 -> Texture2D），避免每次切时段都重新读盘
 var _bg_cache := {}
@@ -46,6 +56,8 @@ var waiting_ids: Array = []    # 还没出场的人
 var _students_enabled := false
 ## 事件对话进行中把它置 false：这时候的点击归对话框（推进剧情）用，不算「点了同学」
 var interaction_enabled := true
+## 资本家来回晃的 tween（重摆位置/切时段时先杀掉，免得两条 tween 抢 position）
+var _capitalist_tween: Tween = null
 
 
 func _ready() -> void:
@@ -55,6 +67,18 @@ func _ready() -> void:
 		CharacterManager.generate_class_npcs(CharacterManager.NPC_COUNT)
 	refresh_background()
 	refresh_for_current_slot()
+	_load_capitalist_portrait()
+
+
+## 资本家立绘在场景里不带贴图（新加的 png 可能还没被编辑器 import），
+## 这里和背景图一样走「正常加载失败就直接读 png」的兜底，保证打开就能看见人。
+func _load_capitalist_portrait() -> void:
+	if capitalist_sprite == null:
+		return
+	capitalist_sprite.texture = _load_bg_texture(CAPITALIST_PORTRAIT)
+	# 和同学一样原地小跳，站着不像个活人（跳的是 Visual，别和漫步的 position 打架）
+	if capitalist_visual != null:
+		start_jumping(capitalist_visual)
 
 
 ## 按当前时段的 id 换背景图。主场景在开局、读档、推进时段后都要调它。
@@ -91,6 +115,14 @@ func _load_bg_texture(path: String) -> Texture2D:
 ## 主场景在开局、读档、推进时段后都要调它（和 refresh_background 一起）。
 func refresh_for_current_slot() -> void:
 	var slot_id := EventManager.get_slot_id(GameState.current_slot)
+	# 资本家每次课间固定刷新在教室里，其他时段跟着同学一起消失
+	if capitalist != null:
+		var show_capitalist := slot_id == STUDENTS_SLOT_ID
+		if show_capitalist and not capitalist.visible:
+			_place_capitalist()
+		elif not show_capitalist:
+			_stop_capitalist_wander()
+		capitalist.visible = show_capitalist
 	if slot_id == STUDENTS_SLOT_ID:
 		if not _students_enabled:
 			_students_enabled = true
@@ -100,9 +132,12 @@ func refresh_for_current_slot() -> void:
 		_students_enabled = false
 
 
-## 清空教室里所有同学（上课/早读/放学/晚上用）
+## 清空教室里所有同学（上课/早读/放学/晚上用）。
+## 资本家也挂在 NPCContainer 下（为了 y_sort），但不归这里清，他是常驻复用节点。
 func clear_npcs() -> void:
 	for child in npc_container.get_children():
+		if child == capitalist:
+			continue
 		npc_container.remove_child(child)
 		child.queue_free()
 	active_npcs.clear()
@@ -235,6 +270,43 @@ func start_npc_wander(npc_node: Node2D) -> void:
 	)
 
 
+## 资本家也属于「同学」，大厅逻辑完全一致：随机站在教室里（同一套 X/Y 范围，
+## 和同学一样脚底落到 WALK_MIN_Y~WALK_MAX_Y），并像同学那样来回晃，只是他不会离场。
+func _place_capitalist() -> void:
+	_stop_capitalist_wander()
+	capitalist.position = Vector2(randf_range(WALK_MIN_X, WALK_MAX_X), randf_range(WALK_MIN_Y, WALK_MAX_Y))
+	start_capitalist_wander()
+
+
+func start_capitalist_wander() -> void:
+	if capitalist == null or not is_instance_valid(capitalist):
+		return
+	_stop_capitalist_wander()
+	var tween := capitalist.create_tween()
+	_capitalist_tween = tween
+
+	# 停顿
+	tween.tween_interval(randf_range(2.0, 4.0))
+
+	# 去向：始终在教室走动范围内，不像同学那样走出屏幕（他得留在场上给人点）
+	var target_pos := Vector2(randf_range(WALK_MIN_X, WALK_MAX_X), randf_range(WALK_MIN_Y, WALK_MAX_Y))
+	var duration := maxf(capitalist.position.distance_to(target_pos) / 100.0, 0.5)
+	tween.tween_property(capitalist, "position", target_pos, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_callback(func():
+		if not is_instance_valid(capitalist):
+			return
+		if capitalist.visible and _students_enabled:
+			start_capitalist_wander()  # 继续逛
+	)
+
+
+func _stop_capitalist_wander() -> void:
+	if _capitalist_tween != null and _capitalist_tween.is_valid():
+		_capitalist_tween.kill()
+	_capitalist_tween = null
+
+
 ## 鼠标点击判定。
 ## 这里用 _input 而不是 _unhandled_input：Dialogic 的「全屏点击推进对话」接收器
 ## 挂在更高的 CanvasLayer 上，空闲时也会先把点击吃掉，_unhandled_input 根本收不到。
@@ -249,6 +321,20 @@ func _input(event: InputEvent) -> void:
 	# 用事件自己的坐标换算世界坐标（比 get_global_mouse_position() 更准：
 	# 合成/重放出来的点击事件也能正确命中）
 	var mouse_pos: Vector2 = get_canvas_transform().affine_inverse() * event.position
+
+	# 先判资本家：他固定站在最前面，挡住了后面的同学也要优先点到他
+	if capitalist != null and capitalist.visible and capitalist_sprite.texture != null:
+		if capitalist_sprite.get_rect().has_point(capitalist_sprite.to_local(mouse_pos)):
+			print("Lobby: 点击了 资本家")
+			request_capitalist_interaction.emit({
+				"name": "资本家",
+				"job": "资本家",
+				"portrait": CAPITALIST_PORTRAIT,
+				# 他也是同学：好感就是同学录里那一位的好感
+				"favor": GameState.get_capitalist_favor(),
+			})
+			return
+
 	for i in range(active_npcs.size() - 1, -1, -1):
 		var npc_node: Node2D = active_npcs[i]
 		if not is_instance_valid(npc_node):

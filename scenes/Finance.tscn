@@ -1,0 +1,331 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/Finance.gd" id="1_finance"]
+
+[node name="Finance" type="CanvasLayer"]
+layer = 100
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_finance")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0862745, 0.105882, 0.552941)
+
+[node name="Card" type="Panel" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -700.0
+offset_top = -410.0
+offset_right = 700.0
+offset_bottom = 410.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Root/Card"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 16.0
+offset_right = 1360.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 44
+text = "金融"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RateLabel" type="Label" parent="Root/Card"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 82.0
+offset_right = 1360.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 24
+text = "班费 ｜ 零食    兑换比 1 班费 = 2 零食"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BanfeiLabel" type="Label" parent="Root/Card"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 136.0
+offset_right = 660.0
+offset_bottom = 200.0
+theme_override_font_sizes/font_size = 40
+text = "班费 0"
+vertical_alignment = 1
+
+[node name="SnackLabel" type="Label" parent="Root/Card"]
+layout_mode = 0
+offset_left = 740.0
+offset_top = 136.0
+offset_right = 1340.0
+offset_bottom = 200.0
+theme_override_font_sizes/font_size = 40
+text = "零食 0"
+vertical_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="Root/Card"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 212.0
+offset_right = 1360.0
+offset_bottom = 708.0
+theme_override_font_sizes/font_size = 26
+
+[node name="Flow" type="ScrollContainer" parent="Root/Card/Tabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Root/Card/Tabs/Flow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Day1" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day1"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "第 1 周 · 第 1 天"
+
+[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day1"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Day2" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day2"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "第 1 周 · 第 1 天"
+
+[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day2"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Day3" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day3"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "第 1 周 · 第 1 天"
+
+[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day3"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Invest" type="VBoxContainer" parent="Root/Card/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="Root/Card/Tabs/Invest"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "进行中的投资（每天按回报率波动价格）"
+
+[node name="Empty" type="Label" parent="Root/Card/Tabs/Invest"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 24
+text = "现在没有投资。课间去找资本家谈谈。"
+
+[node name="List" type="VBoxContainer" parent="Root/Card/Tabs/Invest"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Row1" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row1"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "本金 5 ｜ 回报率 20%/天 ｜ 已投 1 天"
+
+[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row1"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "现值 5 零食"
+vertical_alignment = 1
+
+[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row1"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 24
+text = "卖出"
+
+[node name="Row2" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row2"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "本金 5 ｜ 回报率 20%/天 ｜ 已投 1 天"
+
+[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row2"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "现值 5 零食"
+vertical_alignment = 1
+
+[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row2"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 24
+text = "卖出"
+
+[node name="Row3" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row3"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "本金 5 ｜ 回报率 20%/天 ｜ 已投 1 天"
+
+[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row3"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "现值 5 零食"
+vertical_alignment = 1
+
+[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row3"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 24
+text = "卖出"
+
+[node name="Row4" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row4"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "本金 5 ｜ 回报率 20%/天 ｜ 已投 1 天"
+
+[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row4"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "现值 5 零食"
+vertical_alignment = 1
+
+[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row4"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 24
+text = "卖出"
+
+[node name="CloseBtn" type="Button" parent="Root/Card"]
+layout_mode = 0
+offset_left = 1080.0
+offset_top = 724.0
+offset_right = 1340.0
+offset_bottom = 792.0
+theme_override_font_sizes/font_size = 32
+text = "关闭"
