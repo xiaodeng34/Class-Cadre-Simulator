@@ -46,6 +46,10 @@ const STUDENTS_SLOT_ID := "break"
 @onready var capitalist: Node2D = $NPCContainer/Capitalist
 @onready var capitalist_visual: Node2D = $NPCContainer/Capitalist/Visual
 @onready var capitalist_sprite: Sprite2D = $NPCContainer/Capitalist/Visual/Sprite
+## 资本家脚底下的名字 / 提示文字。玩家经常直接点这两行字，
+## 所以点击判定要把它们也算进去（见 _capitalist_hit）。
+@onready var capitalist_name: Label = $NPCContainer/Capitalist/Visual/Name
+@onready var capitalist_hint: Label = $NPCContainer/Capitalist/Visual/Hint
 
 ## 已加载过的背景贴图缓存（路径 -> Texture2D），避免每次切时段都重新读盘
 var _bg_cache := {}
@@ -149,7 +153,17 @@ func clear_npcs() -> void:
 func repopulate() -> void:
 	clear_npcs()
 	_students_enabled = true
-	waiting_ids = GameState.npcs.keys()
+	# 班级名单里也有一个「资本家」（同学录 / 好感要用他），但大厅里由场景固定的
+	# Capitalist 节点来表现。这里必须把他的 id 从随机出场名单里剔掉：
+	# 否则场上会出现两个长得一模一样的资本家，玩家点到随机出来的那个只会
+	# 跳出「组长，有啥事？」——那一个走的是普通同学逻辑，不是金融入口。
+	waiting_ids = []
+	for npc_id in GameState.npcs.keys():
+		var npc: Dictionary = GameState.npcs[npc_id]
+		# 老存档里可能没有 is_capitalist 字段，两个条件都认一下
+		if bool(npc.get("is_capitalist", false)) or str(npc.get("job", "")) == GameState.CAPITALIST_JOB:
+			continue
+		waiting_ids.append(npc_id)
 	waiting_ids.shuffle()
 
 	for i in range(min(MAX_NPCS, waiting_ids.size())):
@@ -307,6 +321,33 @@ func _stop_capitalist_wander() -> void:
 	_capitalist_tween = null
 
 
+## 资本家是否被点中。判定范围比一张立绘宽一点：
+##   1) 立绘矩形外扩 5%（贴着边缘点也算）
+##   2) 脚底的名字 / 「点击查看金融玩法」两行字（玩家最常见就点这里）
+##   3) 立绘纹理还没加载出来时，退化成脚底上方固定大小的命中框，
+##      免得出现「看得见名字却怎么点都没反应」。
+func _capitalist_hit(mouse_pos: Vector2) -> bool:
+	if capitalist == null or not is_instance_valid(capitalist) or not capitalist.visible:
+		return false
+
+	if capitalist_sprite != null and capitalist_sprite.texture != null:
+		var rect: Rect2 = capitalist_sprite.get_rect()
+		if rect.size.x > 0.0:
+			rect = rect.grow(rect.size.x * 0.05)
+			if rect.has_point(capitalist_sprite.to_local(mouse_pos)):
+				return true
+	elif capitalist_visual != null:
+		# 0.2 缩放下的立绘大致占 0.2 * (1500,2000)，这里按屏幕像素兜底
+		var fallback := Rect2(Vector2(-160, -420), Vector2(320, 440))
+		if fallback.has_point(mouse_pos - capitalist.global_position):
+			return true
+
+	for label in [capitalist_name, capitalist_hint]:
+		if label != null and is_instance_valid(label) and label.get_global_rect().has_point(mouse_pos):
+			return true
+	return false
+
+
 ## 鼠标点击判定。
 ## 这里用 _input 而不是 _unhandled_input：Dialogic 的「全屏点击推进对话」接收器
 ## 挂在更高的 CanvasLayer 上，空闲时也会先把点击吃掉，_unhandled_input 根本收不到。
@@ -323,17 +364,16 @@ func _input(event: InputEvent) -> void:
 	var mouse_pos: Vector2 = get_canvas_transform().affine_inverse() * event.position
 
 	# 先判资本家：他固定站在最前面，挡住了后面的同学也要优先点到他
-	if capitalist != null and capitalist.visible and capitalist_sprite.texture != null:
-		if capitalist_sprite.get_rect().has_point(capitalist_sprite.to_local(mouse_pos)):
-			print("Lobby: 点击了 资本家")
-			request_capitalist_interaction.emit({
-				"name": "资本家",
-				"job": "资本家",
-				"portrait": CAPITALIST_PORTRAIT,
-				# 他也是同学：好感就是同学录里那一位的好感
-				"favor": GameState.get_capitalist_favor(),
-			})
-			return
+	if _capitalist_hit(mouse_pos):
+		print("Lobby: 点击了 资本家")
+		request_capitalist_interaction.emit({
+			"name": "资本家",
+			"job": "资本家",
+			"portrait": CAPITALIST_PORTRAIT,
+			# 他也是同学：好感就是同学录里那一位的好感
+			"favor": GameState.get_capitalist_favor(),
+		})
+		return
 
 	for i in range(active_npcs.size() - 1, -1, -1):
 		var npc_node: Node2D = active_npcs[i]
