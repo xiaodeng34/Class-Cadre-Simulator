@@ -15,6 +15,10 @@ const AUTO_LOAD_ON_START := true
 const BATTLE_SCENE := preload("res://scenes/Battle.tscn")
 ## 数值飘字：「同学好感 +15」这种上飘提示
 const STAT_FLOAT_SCRIPT := preload("res://scripts/ui/stat_float.gd")
+## 个人主页（覆盖层，节点全在 scenes/Profile.tscn 里）
+const PROFILE_SCENE := preload("res://scenes/Profile.tscn")
+## 同学录（覆盖层，节点全在 scenes/Classmates.tscn 里）
+const CLASSMATES_SCENE := preload("res://scenes/Classmates.tscn")
 ## 数值 key -> 飘字里显示的中文名
 const STAT_DISPLAY_NAMES := {
 	"classmate_favor": "同学好感",
@@ -22,6 +26,7 @@ const STAT_DISPLAY_NAMES := {
 	"chinese_teacher": "语文老师",
 	"math_teacher": "数学老师",
 	"reputation": "声望",
+	"level": "等级",
 }
 
 @onready var time_label: Label = $HUDContainer/HUD/TimeLabel
@@ -30,6 +35,10 @@ const STAT_DISPLAY_NAMES := {
 @onready var tips_label: Label = $Tips
 @onready var slot_tip_label: Label = $Tips/SlotTip
 @onready var next_btn: Button = $BottomContainer/BottomBar/NextBtn
+## 「跳过空余时间」旁边的「个人主页」按钮
+@onready var profile_btn: Button = $BottomContainer/BottomBar/ProfileBtn
+## 「个人主页」旁边的「同学录」按钮
+@onready var classmates_btn: Button = $BottomContainer/BottomBar/ClassmatesBtn
 ## 大厅（教室）场景实例，负责把同学摆到教室里
 @onready var lobby: Node2D = $Lobby
 ## 「重新开始」按钮现在放在 DevContral（开发者模式面板）里。
@@ -52,10 +61,16 @@ var _battle: Control = null
 var _battle_after_event := false
 ## 飘字用的全屏层（代码创建，铺满屏幕，不挡点击）
 var _float_layer: Control = null
+## 当前打开的个人主页（null = 没开）
+var _profile: Control = null
+## 当前打开的同学录（null = 没开）。场景根是 CanvasLayer，所以类型写成 Node
+var _classmates: Node = null
 
 
 func _ready() -> void:
 	next_btn.pressed.connect(_on_next_pressed)
+	profile_btn.pressed.connect(_on_profile_pressed)
+	classmates_btn.pressed.connect(_on_classmates_pressed)
 	if restart_btn != null:
 		restart_btn.pressed.connect(_on_restart_pressed)
 	else:
@@ -82,6 +97,9 @@ func _ready() -> void:
 			lobby.repopulate()
 		else:
 			push_warning("[Main] 存档读取失败，从开局重来")
+
+	# 老存档里的同学没有单人好感：按存档当时的数值补齐，再把平均值同步到 HUD
+	GameState.ensure_npc_favors()
 
 	_refresh_hud()
 	# 按当前时段换大厅背景（早上/下午教室、晚上卧室）
@@ -191,6 +209,8 @@ func _on_timeline_ended() -> void:
 	if _chosen_index >= 0 and _chosen_index < _options.size():
 		chosen = _options[_chosen_index]
 		EventManager.execute_option(chosen)
+		# 处理完一件事 -> 涨一点等级
+		_gain_level(GameState.LEVEL_GAIN_EVENT_OPTION)
 	else:
 		push_warning("[Main] 事件结束但没有拿到玩家选择，本时段不作结算")
 
@@ -250,6 +270,53 @@ func _on_stat_changed(stat_key: String, delta: float) -> void:
 	var anchor_right_top := Vector2(viewport_size.x - 28.0, 84.0)
 	var display_name: String = str(STAT_DISPLAY_NAMES.get(stat_key, stat_key))
 	STAT_FLOAT_SCRIPT.spawn(_float_layer, display_name, delta, anchor_right_top)
+
+
+## 做成一件事就涨等级：事件结算少一点，战斗胜利多一点（数值见 GameState）
+func _gain_level(amount: float) -> void:
+	GameState.add_level(amount)
+	# 弹一条「等级 +0.5」，让玩家看得见
+	EventManager.stat_changed.emit("level", amount)
+
+#endregion
+
+
+#region 个人主页
+################################################################################
+
+## 「跳过空余时间」旁边的「个人主页」按钮：打开/收起覆盖层
+func _on_profile_pressed() -> void:
+	if _profile != null and is_instance_valid(_profile):
+		_profile.queue_free()
+		_profile = null
+		return
+	_profile = PROFILE_SCENE.instantiate()
+	add_child(_profile)
+	_profile.tree_exited.connect(_on_profile_closed)
+
+
+func _on_profile_closed() -> void:
+	_profile = null
+
+#endregion
+
+
+#region 同学录
+################################################################################
+
+## 「同学录」按钮：打开/收起全班名单覆盖层（场景里已经摆好 40 张卡）
+func _on_classmates_pressed() -> void:
+	if _classmates != null and is_instance_valid(_classmates):
+		_classmates.queue_free()
+		_classmates = null
+		return
+	_classmates = CLASSMATES_SCENE.instantiate()
+	add_child(_classmates)
+	_classmates.tree_exited.connect(_on_classmates_closed)
+
+
+func _on_classmates_closed() -> void:
+	_classmates = null
 
 #endregion
 
@@ -367,6 +434,9 @@ func _pick_enemy(job: String) -> Dictionary:
 func _on_battle_finished(result: Dictionary) -> void:
 	print("[Main] 对决结束：%s（%s）" % [str(result.get("winner", "")), str(result.get("end_reason", ""))])
 	GameState.battle_active = false
+	# 打赢得等级（平局/失败不涨）
+	if str(result.get("winner", "")) == "player":
+		_gain_level(GameState.LEVEL_GAIN_BATTLE_WIN)
 	_show_idle_tip("对决结束：%s" % str(result.get("end_reason", "")))
 	# 结算后的数值要立刻落盘
 	SaveManager.save_game()

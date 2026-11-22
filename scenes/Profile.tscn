@@ -1,0 +1,241 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/Profile.gd" id="1_profile"]
+
+[node name="Profile" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_profile")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0862745, 0.105882, 0.552941)
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -300.0
+offset_right = 430.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 20.0
+offset_right = 828.0
+offset_bottom = 84.0
+theme_override_font_sizes/font_size = 44
+text = "个人档案"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Card"]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 96.0
+offset_right = 560.0
+offset_bottom = 148.0
+theme_override_font_sizes/font_size = 36
+text = "姓名："
+vertical_alignment = 1
+
+[node name="JobLabel" type="Label" parent="Card"]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 150.0
+offset_right = 560.0
+offset_bottom = 196.0
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 28
+text = "职位："
+vertical_alignment = 1
+
+[node name="LevelLabel" type="Label" parent="Card"]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 96.0
+offset_right = 804.0
+offset_bottom = 148.0
+theme_override_font_sizes/font_size = 36
+text = "等级 1.0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="LevelBar" type="ProgressBar" parent="Card"]
+layout_mode = 0
+offset_left = 604.0
+offset_top = 156.0
+offset_right = 804.0
+offset_bottom = 186.0
+value = 0.0
+
+[node name="StatsGrid" type="GridContainer" parent="Card"]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 212.0
+offset_right = 804.0
+offset_bottom = 470.0
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 14
+columns = 1
+
+[node name="RowFavor" type="HBoxContainer" parent="Card/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="Name" type="Label" parent="Card/StatsGrid/RowFavor"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "平均好感"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Card/StatsGrid/RowFavor"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 60.0
+
+[node name="Value" type="Label" parent="Card/StatsGrid/RowFavor"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RowChinese" type="HBoxContainer" parent="Card/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="Name" type="Label" parent="Card/StatsGrid/RowChinese"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "语文老师"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Card/StatsGrid/RowChinese"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 50.0
+
+[node name="Value" type="Label" parent="Card/StatsGrid/RowChinese"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RowMath" type="HBoxContainer" parent="Card/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="Name" type="Label" parent="Card/StatsGrid/RowMath"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "数学老师"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Card/StatsGrid/RowMath"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 50.0
+
+[node name="Value" type="Label" parent="Card/StatsGrid/RowMath"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RowGrade" type="HBoxContainer" parent="Card/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="Name" type="Label" parent="Card/StatsGrid/RowGrade"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "成绩"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Card/StatsGrid/RowGrade"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 60.0
+
+[node name="Value" type="Label" parent="Card/StatsGrid/RowGrade"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RowReputation" type="HBoxContainer" parent="Card/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="Name" type="Label" parent="Card/StatsGrid/RowReputation"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "声望"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Card/StatsGrid/RowReputation"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 30.0
+
+[node name="Value" type="Label" parent="Card/StatsGrid/RowReputation"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="CloseBtn" type="Button" parent="Card"]
+layout_mode = 0
+offset_left = 330.0
+offset_top = 516.0
+offset_right = 530.0
+offset_bottom = 574.0
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 32
+text = "关闭"

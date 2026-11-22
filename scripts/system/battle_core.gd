@@ -647,7 +647,7 @@ func apply_result_effects() -> Dictionary:
 		if not GameState.stats.has(stat):
 			push_warning("[BattleCore] 结果效果里有未知数值 key「%s」，已跳过" % str(stat))
 			continue
-		GameState.stats[stat] += float(effects[stat])
+		GameState.modify_stat(str(stat), float(effects[stat]))
 		applied[str(stat)] = float(effects[stat])
 	return applied
 

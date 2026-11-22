@@ -1,0 +1,12 @@
+{
+  "_comment": "开屏与邀请码配置。直接写在源码里，随项目分发；不要放到 user:// 目录。",
+  "invite_code": {
+    "_comment": "enabled=true 时，开屏必须先输入下面 codes 里的任意一个邀请码才能进入游戏。多个邀请码写成数组。",
+    "enabled": true,
+    "codes": [
+      "Chengguanxiaoxue-C3G6-Only",
+      "CLASS-CADRE-SIM-Wide",
+      "Deng1234-OneWay"
+    ]
+  }
+}

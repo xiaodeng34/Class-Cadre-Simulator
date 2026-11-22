@@ -1,0 +1,1744 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/Classmates.gd" id="1_classmates"]
+[ext_resource type="Texture2D" path="res://assets/portraits/classmate1-1.png" id="2_boy"]
+[ext_resource type="Texture2D" path="res://assets/portraits/classmate2-1.png" id="3_girl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cell"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.976471, 0.964706, 0.937255, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.87451, 0.847059, 0.788235, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Classmates" type="CanvasLayer"]
+layer = 100
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_classmates")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0862745, 0.105882, 0.552941)
+
+[node name="Card" type="Panel" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -830.0
+offset_top = -450.0
+offset_right = 830.0
+offset_bottom = 450.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Root/Card"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 14.0
+offset_right = 1620.0
+offset_bottom = 78.0
+theme_override_font_sizes/font_size = 44
+text = "同学录"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SummaryLabel" type="Label" parent="Root/Card"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 82.0
+offset_right = 1620.0
+offset_bottom = 118.0
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 24
+text = "全班 0 人"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Card"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 132.0
+offset_right = 1626.0
+offset_bottom = 806.0
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="Root/Card/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 14
+columns = 5
+
+[node name="Card01" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card01"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card01/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card01/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card01/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card01/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card01/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card02" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card02"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card02/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card02/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card02/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card02/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card02/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card03" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card03"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card03/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card03/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card03/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card03/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card03/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card04" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card04"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card04/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card04/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card04/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card04/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card04/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card05" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card05"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card05/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card05/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card05/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card05/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card05/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card06" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card06"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card06/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card06/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card06/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card06/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card06/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card07" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card07"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card07/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card07/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card07/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card07/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card07/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card08" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card08"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card08/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card08/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card08/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card08/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card08/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card09" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card09"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card09/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card09/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card09/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card09/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card09/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card10" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card10"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card10/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card10/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card10/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card10/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card10/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card11" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card11"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card11/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card11/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card11/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card11/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card11/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card12" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card12"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card12/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card12/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card12/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card12/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card12/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card13" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card13"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card13/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card13/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card13/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card13/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card13/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card14" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card14"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card14/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card14/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card14/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card14/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card14/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card15" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card15"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card15/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card15/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card15/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card15/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card15/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card16" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card16"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card16/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card16/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card16/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card16/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card16/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card17" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card17"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card17/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card17/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card17/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card17/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card17/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card18" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card18"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card18/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card18/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card18/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card18/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card18/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card19" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card19"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card19/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card19/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card19/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card19/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card19/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card20" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card20"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card20/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card20/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card20/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card20/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card20/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card21" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card21"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card21/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card21/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card21/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card21/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card21/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card22" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card22"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card22/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card22/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card22/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card22/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card22/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card23" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card23"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card23/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card23/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card23/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card23/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card23/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card24" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card24"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card24/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card24/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card24/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card24/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card24/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card25" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card25"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card25/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card25/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card25/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card25/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card25/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card26" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card26"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card26/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card26/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card26/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card26/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card26/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card27" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card27"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card27/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card27/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card27/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card27/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card27/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card28" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card28"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card28/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card28/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card28/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card28/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card28/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card29" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card29"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card29/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card29/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card29/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card29/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card29/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card30" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card30"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card30/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card30/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card30/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card30/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card30/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card31" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card31"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card31/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card31/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card31/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card31/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card31/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card32" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card32"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card32/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card32/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card32/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card32/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card32/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card33" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card33"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card33/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card33/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card33/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card33/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card33/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card34" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card34"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card34/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card34/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card34/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card34/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card34/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card35" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card35"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card35/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card35/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card35/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card35/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card35/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card36" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card36"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card36/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card36/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card36/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card36/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card36/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card37" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card37"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card37/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card37/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card37/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card37/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card37/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card38" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card38"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card38/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card38/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card38/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card38/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card38/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card39" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card39"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card39/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card39/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card39/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card39/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card39/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="Card40" type="PanelContainer" parent="Root/Card/Scroll/Grid"]
+custom_minimum_size = Vector2(290, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Body" type="HBoxContainer" parent="Root/Card/Scroll/Grid/Card40"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Card/Scroll/Grid/Card40/Body"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_boy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Card/Scroll/Grid/Card40/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Root/Card/Scroll/Grid/Card40/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "同学"
+clip_text = true
+
+[node name="Job" type="Label" parent="Root/Card/Scroll/Grid/Card40/Body/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 18
+text = "平民"
+clip_text = true
+
+[node name="Favor" type="Label" parent="Root/Card/Scroll/Grid/Card40/Body/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "好感 60"
+
+[node name="CloseBtn" type="Button" parent="Root/Card"]
+layout_mode = 0
+offset_left = 730.0
+offset_top = 820.0
+offset_right = 930.0
+offset_bottom = 878.0
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 32
+text = "关闭"

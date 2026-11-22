@@ -751,7 +751,8 @@ func execute_option(option: Dictionary):
 						% [stat, str(GameState.stats.keys())])
 				continue
 			var delta := float(option["effects"][stat])
-			GameState.stats[stat] += delta
+			# 走 GameState.modify_stat：「同学好感」会平摊到全班每个同学，再重算平均值
+			GameState.modify_stat(str(stat), delta)
 			# 通知 UI：这里只报变化量，具体怎么显示由表现在层决定
 			stat_changed.emit(str(stat), delta)
 

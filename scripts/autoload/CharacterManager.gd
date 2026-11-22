@@ -3,6 +3,12 @@ extends Node
 ## 每次开班固定生成 40 人（职位名额见 data/positions.json，总和必须等于这个数）
 const NPC_COUNT := 40
 
+## 每个同学各自的好感度：开局在这个区间里随机，但会把全班平均调回 60
+## （等于旧版「同学好感」的初始值，玩家看不出开局数值变了）。
+const INITIAL_FAVOR_MIN := 35.0
+const INITIAL_FAVOR_MAX := 85.0
+const INITIAL_FAVOR_AVERAGE := 60.0
+
 var pool_data = {}
 var position_data = {}
 
@@ -78,8 +84,24 @@ func generate_class_npcs(count: int = NPC_COUNT):
 			"job": job["job"],
 			"job_tier": job["job_tier"],
 			"job_level": job["job_level"],
+			# 每个同学单独的好感度，同学录和个人主页的平均值都从这里来
+			"favor": randf_range(INITIAL_FAVOR_MIN, INITIAL_FAVOR_MAX),
 		}
+	_normalize_initial_favor(count)
 	print("🎲 生成了 ", count, " 个随机同学（含职位）")
+
+## 把开局随机出来的个人好感整体平移，让全班平均值正好等于 60。
+## 用「整体平移」而不是重新随机，是为了保住个体之间的高低差（同学录里看着才有区别）。
+func _normalize_initial_favor(count: int) -> void:
+	if count <= 0 or GameState.npcs.is_empty():
+		return
+	var total := 0.0
+	for npc in GameState.npcs.values():
+		total += float(npc.get("favor", INITIAL_FAVOR_AVERAGE))
+	var shift := (INITIAL_FAVOR_AVERAGE * count - total) / float(count)
+	for npc in GameState.npcs.values():
+		npc["favor"] = clampf(float(npc.get("favor", INITIAL_FAVOR_AVERAGE)) + shift, 0.0, 100.0)
+	GameState.sync_classmate_favor()
 
 ## 重名时换一组姓/名，重试上限到了就直接加序号兜底
 func _random_name(is_boy: bool, used_names: Dictionary) -> String:
