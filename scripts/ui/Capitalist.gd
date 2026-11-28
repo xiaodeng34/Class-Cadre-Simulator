@@ -28,6 +28,11 @@ var _invest_unlocked := false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# 打开面板的那一次点击还会继续走 GUI 分发，落到这个全屏 Dim 上。
+	# 若一上来就拦截，面板会在同一帧里被自己「点空白处关闭」的逻辑关掉，
+	# 玩家看到的就是「点了没反应」。所以先让它穿透，下一帧再恢复拦截。
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arm_dim_later()
 	dim.gui_input.connect(_on_dim_input)
 	close_btn.pressed.connect(queue_free)
 	invest_5_btn.pressed.connect(_on_invest_pressed.bind(5.0))
@@ -88,6 +93,15 @@ func _on_invest_pressed(amount: float) -> void:
 func _on_dim_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		queue_free()
+
+
+## 下一帧把 Dim 恢复成可拦截：从那以后点空白处才是「关闭」。
+## 用帧而不是计时器，避免掉帧/卡顿时保护窗口失效。
+func _arm_dim_later() -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(dim):
+		return
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 ## 优先走正常资源加载，没被 import 过就直接读 png，免得必须先开一次编辑器
