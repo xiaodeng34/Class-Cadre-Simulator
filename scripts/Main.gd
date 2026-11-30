@@ -8,10 +8,7 @@ extends Control
 const TIP_NO_EVENT := "今天没有安排"
 const TIP_SLOT_DONE := "本时段结束"
 const HINT_NEXT_SLOT := "点击下方「跳过空余时间」进入下一时段"
-## 启动时如果存在存档，自动接着上次玩。想看全新开局就点「重新开始」
-const AUTO_LOAD_ON_START := true
-## 立场对决（战斗）场景。对决以覆盖层的形式挂在本场景上面，
-## 这样教室、HUD 都还在，Dialogic 的选项层也画在它上面
+## 启动时读哪个存档由主界面决定（多存档）。这里只负责把主界面选好的档读进来。
 const BATTLE_SCENE := preload("res://scenes/Battle.tscn")
 ## 数值飘字：「同学好感 +15」这种上飘提示
 const STAT_FLOAT_SCRIPT := preload("res://scripts/ui/stat_float.gd")
@@ -101,14 +98,16 @@ func _ready() -> void:
 	# 大厅里点了资本家：打开金融玩法面板，并解锁「金融」按钮
 	lobby.request_capitalist_interaction.connect(_on_capitalist_interaction)
 
-	# 读档（如果之前玩过）
-	if AUTO_LOAD_ON_START and SaveManager.has_save():
-		if SaveManager.load_game():
-			print("[Main] 已读取存档，接着上次的进度")
+	# 读档：主界面点「选择此存档」时把档名交给了 SaveManager，这里取走并真正读档。
+	# 直接跑 main.tscn（调试/自检）时没有 pending，就沿用当前存档，没有当前存档则到后面自动新建。
+	var pending_save := SaveManager.consume_pending_load()
+	if pending_save != "":
+		if SaveManager.load_game(pending_save):
+			print("[Main] 已读取存档「%s」" % pending_save)
 			# 存档里的同学名单可能和开局随机的那批不同，要让大厅按读到的名单重摆
 			lobby.repopulate()
 		else:
-			push_warning("[Main] 存档读取失败，从开局重来")
+			push_warning("[Main] 存档「%s」读取失败，从开局重来" % pending_save)
 
 	# 老存档里的同学没有单人好感：按存档当时的数值补齐，再把平均值同步到 HUD
 	GameState.ensure_npc_favors()

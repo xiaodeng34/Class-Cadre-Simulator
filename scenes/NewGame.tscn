@@ -1,0 +1,278 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/NewGame.gd" id="1_new"]
+[ext_resource type="Texture2D" path="res://assets/room/classroom.png" id="2_bg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.984314, 0.980392, 0.964706, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.886275, 0.858824, 0.8, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="NewGame" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_new")
+
+[node name="BleedLayer" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Bg" type="TextureRect" parent="BleedLayer"]
+layout_mode = 0
+offset_left = -192.0
+offset_top = -52.0
+offset_right = 2054.0
+offset_bottom = 1252.0
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="BleedLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0431373, 0.0509802, 0.0705882, 0.4)
+mouse_filter = 2
+
+[node name="SafeLayout" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 40.0
+offset_right = -48.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BackBtn" type="Button" parent="SafeLayout"]
+custom_minimum_size = Vector2(160, 64)
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 28
+text = "返回"
+
+[node name="TitleLabel" type="Label" parent="SafeLayout"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_bottom = 80.0
+offset_right = 400.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.992157, 0.972549, 0.95)
+theme_override_font_sizes/font_size = 52
+text = "新游戏"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Card" type="PanelContainer" parent="SafeLayout"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -640.0
+offset_top = -350.0
+offset_right = 640.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Body" type="VBoxContainer" parent="SafeLayout/Card"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ListScroll" type="ScrollContainer" parent="SafeLayout/Card/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="FormList" type="VBoxContainer" parent="SafeLayout/Card/Body/ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="SaveNameRow" type="PanelContainer" parent="SafeLayout/Card/Body/ListScroll/FormList"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row")
+
+[node name="Row" type="HBoxContainer" parent="SafeLayout/Card/Body/ListScroll/FormList/SaveNameRow"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="NameLabel" type="Label" parent="SafeLayout/Card/Body/ListScroll/FormList/SaveNameRow/Row"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "存档名字"
+vertical_alignment = 1
+
+[node name="SaveNameEdit" type="LineEdit" parent="SafeLayout/Card/Body/ListScroll/FormList/SaveNameRow/Row"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+placeholder_text = "留空就自动起名（存档 N）"
+theme_override_font_sizes/font_size = 28
+
+[node name="PlayerNameRow" type="PanelContainer" parent="SafeLayout/Card/Body/ListScroll/FormList"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row")
+
+[node name="Row" type="HBoxContainer" parent="SafeLayout/Card/Body/ListScroll/FormList/PlayerNameRow"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="NameLabel" type="Label" parent="SafeLayout/Card/Body/ListScroll/FormList/PlayerNameRow/Row"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "存档内的玩家名"
+vertical_alignment = 1
+
+[node name="PlayerNameEdit" type="LineEdit" parent="SafeLayout/Card/Body/ListScroll/FormList/PlayerNameRow/Row"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+placeholder_text = "留空就用默认名（陈晓）"
+theme_override_font_sizes/font_size = 28
+
+[node name="DifficultyRow" type="PanelContainer" parent="SafeLayout/Card/Body/ListScroll/FormList"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row")
+
+[node name="Row" type="HBoxContainer" parent="SafeLayout/Card/Body/ListScroll/FormList/DifficultyRow"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="NameLabel" type="Label" parent="SafeLayout/Card/Body/ListScroll/FormList/DifficultyRow/Row"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "难度"
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="SafeLayout/Card/Body/ListScroll/FormList/DifficultyRow/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 24
+text = "测试版暂不开放"
+vertical_alignment = 1
+
+[node name="ExtremeRow" type="PanelContainer" parent="SafeLayout/Card/Body/ListScroll/FormList"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row")
+
+[node name="Row" type="HBoxContainer" parent="SafeLayout/Card/Body/ListScroll/FormList/ExtremeRow"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="NameLabel" type="Label" parent="SafeLayout/Card/Body/ListScroll/FormList/ExtremeRow/Row"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "极限模式"
+vertical_alignment = 1
+
+[node name="Check" type="CheckBox" parent="SafeLayout/Card/Body/ListScroll/FormList/ExtremeRow/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+disabled = true
+
+[node name="Hint" type="Label" parent="SafeLayout/Card/Body/ListScroll/FormList/ExtremeRow/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 24
+text = "测试版暂不开放"
+vertical_alignment = 1
+
+[node name="SpeedrunRow" type="PanelContainer" parent="SafeLayout/Card/Body/ListScroll/FormList"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row")
+
+[node name="Row" type="HBoxContainer" parent="SafeLayout/Card/Body/ListScroll/FormList/SpeedrunRow"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="NameLabel" type="Label" parent="SafeLayout/Card/Body/ListScroll/FormList/SpeedrunRow/Row"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "速通模式"
+vertical_alignment = 1
+
+[node name="Check" type="CheckBox" parent="SafeLayout/Card/Body/ListScroll/FormList/SpeedrunRow/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+disabled = true
+
+[node name="Hint" type="Label" parent="SafeLayout/Card/Body/ListScroll/FormList/SpeedrunRow/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 24
+text = "测试版暂不开放"
+vertical_alignment = 1
+
+[node name="CreateBtn" type="Button" parent="SafeLayout/Card/Body"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 30
+text = "创建游戏"

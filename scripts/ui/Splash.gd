@@ -8,8 +8,8 @@ extends Control
 
 ## 配置表路径（注意：不是 user://）
 const CONFIG_PATH := "res://data/app_config.json"
-## 校验通过后进入的主场景
-const MAIN_SCENE := "res://scenes/main.tscn"
+## 校验通过后进入的主界面（0.5）
+const MAIN_SCENE := "res://scenes/MainMenu.tscn"
 
 @onready var invite_box: Control = $CenterWrap/Card/Body/InviteBox
 @onready var code_edit: LineEdit = $CenterWrap/Card/Body/InviteBox/CodeEdit

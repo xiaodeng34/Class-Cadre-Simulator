@@ -19,7 +19,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
 
 	var cur := get_tree().current_scene
-	var ok := cur != null and cur.scene_file_path == "res://scenes/main.tscn"
+	var ok := cur != null and cur.scene_file_path == "res://scenes/MainMenu.tscn"
 	print("=== 切场景后 current_scene：%s" % (cur.scene_file_path if cur != null else "<null>"))
-	print("=== %s" % ("正确邀请码后成功进入主场景" if ok else "进入主场景失败"))
+	print("=== %s" % ("正确邀请码后成功进入主界面" if ok else "进入主界面失败"))
 	get_tree().quit(0 if ok else 1)

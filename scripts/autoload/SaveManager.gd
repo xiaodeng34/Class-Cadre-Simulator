@@ -8,7 +8,10 @@ extends Node
 
 const SAVE_DIR := "user://saves"
 const SAVE_VERSION := 1
-const DEFAULT_SLOT := 1
+## 新存档的命名前缀：存档 1、存档 2 ……（文件名 = 存档名.json）
+const NEW_SAVE_PREFIX := "存档"
+## 老版本的单一存档文件名：slot_<数字>.json，启动时会自动改名成「存档 N」
+const LEGACY_PREFIX := "slot_"
 
 ## 哪些单例要存：
 ##   include 非空 → 只存列出的变量（白名单，用于有很多运行期缓存的单例）
@@ -29,8 +32,14 @@ const PERSIST := {
 	},
 }
 
-signal game_saved(slot: int, path: String)
-signal game_loaded(slot: int, path: String)
+signal game_saved(save_name: String, path: String)
+signal game_loaded(save_name: String, path: String)
+
+## 当前正在玩的存档名（= 文件名去掉 .json）。空表示还没选定，下次存档时自动新建一个。
+var current_save_name := ""
+
+## 主界面选了「加载此存档」后暂时记在这里，进入游戏时由 Main 取走并真正读档
+var _pending_load_name := ""
 
 ## 开局时的状态快照，用于「重新开始」
 var _defaults := {}
@@ -38,6 +47,7 @@ var _defaults := {}
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	_migrate_legacy_saves()
 	# 必须在这里同步拍快照，不能 await 一帧：Main 的 _ready 会先自动 load_game，
 	# 等下一帧再拍下来的就是「读档后的进度」，点「重新开始」等于回到读档那一刻，
 	# 天数（current_week/current_day）就重置不掉。
@@ -48,7 +58,11 @@ func _ready() -> void:
 #region 对外接口
 ################################################################################
 
-func save_game(slot: int = DEFAULT_SLOT) -> bool:
+func save_game(save_name: String = "") -> bool:
+	var target := _resolve_save_name(save_name)
+	if target == "":
+		target = _make_new_save_name()
+		current_save_name = target
 	var data := {
 		"version": SAVE_VERSION,
 		"saved_at": Time.get_datetime_string_from_system(),
@@ -57,6 +71,9 @@ func save_game(slot: int = DEFAULT_SLOT) -> bool:
 			"day": GameState.current_day,
 			"slot_index": GameState.current_slot,
 			"slot_name": EventManager.get_slot_name(GameState.current_slot),
+			# 存档列表要显示的小字：天数是 week/day，零食与职位各存一份
+			"snacks": GameState.snacks,
+			"position": GameState.current_position,
 		},
 		"singletons": {},
 	}
@@ -70,7 +87,8 @@ func save_game(slot: int = DEFAULT_SLOT) -> bool:
 		data["singletons"][singleton_name] = _collect_vars(
 				node, cfg.get("include", []), cfg.get("exclude", []))
 
-	var path := get_save_path(slot)
+	current_save_name = target
+	var path := get_save_path(target)
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_error("[存档] 写入失败：%s（错误码 %d）" % [path, FileAccess.get_open_error()])
@@ -78,13 +96,16 @@ func save_game(slot: int = DEFAULT_SLOT) -> bool:
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
 
-	print("💾 存档已写入：%s（%s）" % [ProjectSettings.globalize_path(path), data["saved_at"]])
-	game_saved.emit(slot, path)
+	print("💾 存档「%s」已写入：%s（%s）" % [target, ProjectSettings.globalize_path(path), data["saved_at"]])
+	game_saved.emit(target, path)
 	return true
 
 
-func load_game(slot: int = DEFAULT_SLOT) -> bool:
-	var path := get_save_path(slot)
+func load_game(save_name: String = "") -> bool:
+	var target := _resolve_save_name(save_name)
+	if target == "":
+		return false
+	var path := get_save_path(target)
 	if not FileAccess.file_exists(path):
 		return false
 
@@ -107,38 +128,108 @@ func load_game(slot: int = DEFAULT_SLOT) -> bool:
 		var cfg: Dictionary = PERSIST.get(str(singleton_name), {})
 		_apply_vars(node, singletons[singleton_name], cfg.get("exclude", []))
 
-	print("📂 存档已读取：%s（存于 %s）" % [ProjectSettings.globalize_path(path), data.get("saved_at", "?")])
-	game_loaded.emit(slot, path)
+	current_save_name = target
+	print("📂 存档「%s」已读取：%s（存于 %s）" % [target, ProjectSettings.globalize_path(path), data.get("saved_at", "?")])
+	game_loaded.emit(target, path)
 	return true
 
 
-func has_save(slot: int = DEFAULT_SLOT) -> bool:
-	return FileAccess.file_exists(get_save_path(slot))
+## 主界面「新游戏」：回到开局状态，并立刻建一个全新存档名
+func begin_new_game() -> String:
+	return begin_new_game_named("", "")
 
 
-func delete_save(slot: int = DEFAULT_SLOT) -> bool:
-	var path := get_save_path(slot)
+## 新游戏页「创建游戏」：回到开局状态，用玩家填的存档名 / 玩家名开档。
+## 名字留空就走默认（自动起名 / GameState 默认玩家名）。同名存档已存在时加序号，不覆盖老档。
+func begin_new_game_named(save_name: String, player_name: String = "") -> String:
+	reset_to_defaults()
+	var clean_player := player_name.strip_edges()
+	if clean_player != "":
+		GameState.player_name = clean_player
+	current_save_name = _unique_save_name(save_name)
+	_pending_load_name = ""
+	save_game(current_save_name)
+	return current_save_name
+
+
+## 主界面「选择此存档」：只记录，等 Main 的 _ready 真正读档
+func begin_load(save_name: String) -> void:
+	_pending_load_name = save_name
+	current_save_name = save_name
+
+
+## Main 取走待读档名（取一次就清空，避免 reload 场景时重复读档）
+func consume_pending_load() -> String:
+	var pending := _pending_load_name
+	_pending_load_name = ""
+	return pending
+
+
+func has_save(save_name: String = "") -> bool:
+	var target := _resolve_save_name(save_name)
+	return target != "" and FileAccess.file_exists(get_save_path(target))
+
+
+func delete_save(save_name: String = "") -> bool:
+	var target := _resolve_save_name(save_name)
+	if target == "":
+		return false
+	var path := get_save_path(target)
 	if not FileAccess.file_exists(path):
 		return false
 	var err := DirAccess.remove_absolute(path)
+	if err == OK and target == current_save_name:
+		current_save_name = ""
 	return err == OK
 
 
-func get_save_path(slot: int = DEFAULT_SLOT) -> String:
-	return SAVE_DIR.path_join("slot_%d.json" % slot)
+func get_save_path(save_name: String = "") -> String:
+	var target := _resolve_save_name(save_name)
+	if target == "":
+		return ""
+	return SAVE_DIR.path_join("%s.json" % target)
 
 
-## 读档摘要（给 UI 用）：{"week":1,"day":1,"slot_name":"早上","saved_at":"..."}
-func peek_save(slot: int = DEFAULT_SLOT) -> Dictionary:
-	var path := get_save_path(slot)
+## 读档摘要（给 UI 用）：{"name","week","day","slot_name","snacks","position","saved_at"}
+func peek_save(save_name: String = "") -> Dictionary:
+	var target := _resolve_save_name(save_name)
+	if target == "":
+		return {}
+	var path := get_save_path(target)
 	if not FileAccess.file_exists(path):
 		return {}
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary:
 		return {}
 	var summary: Dictionary = data.get("summary", {})
+	# 老存档的 summary 里没有零食/职位：从 GameState 快照里补，列表才不会显示成 0 / 平民
+	if not summary.has("snacks") or not summary.has("position"):
+		var game_state: Dictionary = data.get("singletons", {}).get("GameState", {})
+		if not summary.has("snacks"):
+			summary["snacks"] = game_state.get("snacks", 0.0)
+		if not summary.has("position"):
+			summary["position"] = game_state.get("current_position", "平民")
+	summary["name"] = target
 	summary["saved_at"] = data.get("saved_at", "")
 	return summary
+
+
+## 扫描存档目录，返回全部存档摘要，最近保存的排在前面（给「加载游戏」列表用）
+func list_saves() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var dir := DirAccess.open(SAVE_DIR)
+	if dir == null:
+		return result
+	for file_name in dir.get_files():
+		if not file_name.ends_with(".json"):
+			continue
+		var summary := peek_save(file_name.get_basename())
+		if summary.is_empty():
+			continue
+		summary["modified"] = FileAccess.get_modified_time(get_save_path(str(summary["name"])))
+		result.append(summary)
+	result.sort_custom(func(a, b) -> bool: return int(a["modified"]) > int(b["modified"]))
+	return result
 
 
 ## 把所有单例恢复到开局状态（配合重新开始）
@@ -150,6 +241,63 @@ func reset_to_defaults() -> void:
 		_apply_vars(node, _defaults[singleton_name], [])
 	print("♻️ 已恢复到开局状态")
 
+
+#endregion
+
+
+#region 存档名
+################################################################################
+
+## 传空名就落在当前存档上；当前也没有就当场新建一个
+func _resolve_save_name(save_name: String) -> String:
+	var target := save_name.strip_edges()
+	if target != "":
+		return target
+	return current_save_name
+
+
+## 「存档 1」「存档 2」…挑第一个没被占用的名字
+func _make_new_save_name() -> String:
+	var used := {}
+	for summary in list_saves():
+		used[str(summary.get("name", ""))] = true
+	var index := 1
+	while used.has("%s %d" % [NEW_SAVE_PREFIX, index]) \
+			or FileAccess.file_exists(get_save_path("%s %d" % [NEW_SAVE_PREFIX, index])):
+		index += 1
+	return "%s %d" % [NEW_SAVE_PREFIX, index]
+
+
+## 玩家自己填的存档名：去掉文件名非法字符；重名就加序号，避免覆盖已有存档
+func _unique_save_name(save_name: String) -> String:
+	var base := save_name.strip_edges()
+	if base == "":
+		return _make_new_save_name()
+	for bad in ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"]:
+		base = base.replace(bad, "_")
+	if not FileAccess.file_exists(get_save_path(base)):
+		return base
+	var index := 2
+	while FileAccess.file_exists(get_save_path("%s %d" % [base, index])):
+		index += 1
+	return "%s %d" % [base, index]
+
+
+## 老版本只有 slot_1.json 一个档：启动时改名成「存档 1」，不丢老进度。
+func _migrate_legacy_saves() -> void:
+	var dir := DirAccess.open(SAVE_DIR)
+	if dir == null:
+		return
+	for file_name in dir.get_files():
+		if not file_name.begins_with(LEGACY_PREFIX) or not file_name.ends_with(".json"):
+			continue
+		var new_name := _make_new_save_name()
+		var err := DirAccess.rename_absolute(
+				SAVE_DIR.path_join(file_name), get_save_path(new_name))
+		if err == OK:
+			print("[存档] 老存档 %s 已改名成「%s」" % [file_name, new_name])
+		else:
+			push_warning("[存档] 老存档 %s 改名失败（错误码 %d）" % [file_name, err])
 
 #endregion
 

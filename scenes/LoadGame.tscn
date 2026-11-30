@@ -1,0 +1,190 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/LoadGame.gd" id="1_load"]
+[ext_resource type="Texture2D" path="res://assets/room/classroom.png" id="2_bg"]
+
+[node name="LoadGame" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_load")
+
+[node name="BleedLayer" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Bg" type="TextureRect" parent="BleedLayer"]
+layout_mode = 0
+offset_left = -192.0
+offset_top = -52.0
+offset_right = 2054.0
+offset_bottom = 1252.0
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="BleedLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0431373, 0.0509802, 0.0705882, 0.4)
+mouse_filter = 2
+
+[node name="SafeLayout" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 40.0
+offset_right = -48.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BackBtn" type="Button" parent="SafeLayout"]
+custom_minimum_size = Vector2(160, 64)
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 28
+text = "返回"
+
+[node name="TitleLabel" type="Label" parent="SafeLayout"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_bottom = 80.0
+offset_right = 400.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.992157, 0.972549, 0.95)
+theme_override_font_sizes/font_size = 52
+text = "加载游戏"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Card" type="PanelContainer" parent="SafeLayout"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -640.0
+offset_top = -350.0
+offset_right = 640.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Body" type="VBoxContainer" parent="SafeLayout/Card"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ListScroll" type="ScrollContainer" parent="SafeLayout/Card/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SlotList" type="VBoxContainer" parent="SafeLayout/Card/Body/ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="EmptyLabel" type="Label" parent="SafeLayout/Card/Body"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 26
+text = "还没有存档，先去主界面开一局「新游戏」吧"
+horizontal_alignment = 1
+
+[node name="SelectBtn" type="Button" parent="SafeLayout/Card/Body"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 30
+text = "选择此存档"
+
+[node name="ConfirmLayer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Scrim" type="ColorRect" parent="ConfirmLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0431373, 0.0509802, 0.0705882, 0.6)
+
+[node name="Card" type="PanelContainer" parent="ConfirmLayer"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -160.0
+offset_right = 420.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Body" type="VBoxContainer" parent="ConfirmLayer/Card"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Message" type="Label" parent="ConfirmLayer/Card/Body"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
+text = "确定删除存档「存档 1」吗？\n删除后无法恢复。"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="ConfirmLayer/Card/Body"]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="CancelBtn" type="Button" parent="ConfirmLayer/Card/Body/Buttons"]
+custom_minimum_size = Vector2(200, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "取消"
+
+[node name="DeleteBtn" type="Button" parent="ConfirmLayer/Card/Body/Buttons"]
+custom_minimum_size = Vector2(200, 64)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 28
+text = "删除"

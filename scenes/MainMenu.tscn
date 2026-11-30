@@ -1,0 +1,138 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/MainMenu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/room/classroom.png" id="3_bg"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="BleedLayer" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BgA" type="TextureRect" parent="BleedLayer"]
+layout_mode = 0
+offset_left = -192.0
+offset_top = -52.0
+offset_right = 2054.0
+offset_bottom = 1252.0
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BgB" type="TextureRect" parent="BleedLayer"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = -192.0
+offset_top = -52.0
+offset_right = 2054.0
+offset_bottom = 1252.0
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="BleedLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0431373, 0.0509802, 0.0705882, 0.28)
+mouse_filter = 2
+
+[node name="SafeLayout" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 40.0
+offset_right = -48.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Logo" type="TextureRect" parent="SafeLayout"]
+layout_mode = 1
+offset_right = 480.0
+offset_bottom = 240.0
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="RightColumn" type="VBoxContainer" parent="SafeLayout"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -212.0
+offset_right = 0.0
+offset_bottom = 212.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="NewGameBtn" type="Button" parent="SafeLayout/RightColumn"]
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 30
+text = "新游戏"
+
+[node name="LoadGameBtn" type="Button" parent="SafeLayout/RightColumn"]
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "加载游戏"
+
+[node name="OptionsBtn" type="Button" parent="SafeLayout/RightColumn"]
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "选项"
+
+[node name="AboutBtn" type="Button" parent="SafeLayout/RightColumn"]
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "关于"
+
+[node name="ExitBtn" type="Button" parent="SafeLayout/RightColumn"]
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 30
+text = "退出"
+
+[node name="VersionLabel" type="Label" parent="SafeLayout"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -36.0
+offset_right = 240.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.992157, 0.972549, 0.7)
+theme_override_font_sizes/font_size = 24
+text = "Dev0.5"
+vertical_alignment = 1

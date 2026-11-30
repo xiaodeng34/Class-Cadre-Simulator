@@ -15,8 +15,8 @@ texture = ExtResource("1_6jt0u")
 y_sort_enabled = true
 
 [node name="Capitalist" type="Node2D" parent="NPCContainer" unique_id=539008947]
-position = Vector2(1620, 780)
 visible = false
+position = Vector2(1620, 780)
 
 [node name="Visual" type="Node2D" parent="NPCContainer/Capitalist" unique_id=539008951]
 

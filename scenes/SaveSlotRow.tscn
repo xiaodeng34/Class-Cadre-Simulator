@@ -1,0 +1,51 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/SaveSlotRow.gd" id="1_row"]
+
+[node name="SaveSlotRow" type="Button"]
+custom_minimum_size = Vector2(0, 104)
+offset_right = 1160.0
+offset_bottom = 104.0
+toggle_mode = true
+script = ExtResource("1_row")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 12.0
+offset_right = -20.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="NameLabel" type="Label" parent="Row"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "存档 1"
+vertical_alignment = 1
+
+[node name="InfoLabel" type="Label" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
+theme_override_font_sizes/font_size = 24
+text = "第 1 周 · 第 1 天　｜　零食 10　｜　组长"
+vertical_alignment = 1
+
+[node name="DeleteBtn" type="Button" parent="Row"]
+custom_minimum_size = Vector2(150, 60)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 26
+text = "删除"
