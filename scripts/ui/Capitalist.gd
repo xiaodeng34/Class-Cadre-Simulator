@@ -34,7 +34,7 @@ func _ready() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arm_dim_later()
 	dim.gui_input.connect(_on_dim_input)
-	close_btn.pressed.connect(queue_free)
+	close_btn.pressed.connect(_close_overlay)
 	invest_5_btn.pressed.connect(_on_invest_pressed.bind(5.0))
 	invest_10_btn.pressed.connect(_on_invest_pressed.bind(10.0))
 	# 0 表示「全部零食」，按按钮时的余额算
@@ -92,6 +92,17 @@ func _on_invest_pressed(amount: float) -> void:
 
 func _on_dim_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
+		_close_overlay()
+
+
+## 关掉整个面板。脚本挂在 CanvasLayer 下面的 Root 上，直接 queue_free() 只会删掉 Root，
+## 空的 CanvasLayer 还留在主场景里：主场景以为面板还开着，之后点资本家就再也没反应了。
+## 所以这里连场景根（CanvasLayer）一起删。
+func _close_overlay() -> void:
+	var scene_root: Node = get_parent()
+	if scene_root is CanvasLayer:
+		scene_root.queue_free()
+	else:
 		queue_free()
 
 

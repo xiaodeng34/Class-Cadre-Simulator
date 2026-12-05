@@ -1,6 +1,6 @@
 extends Node
 
-## 回归：开发者面板「群战练习」按钮要真的开出 3 个对手、3 条血条。
+## 回归：「对决 → 群战练习」入口要真的开出 3 个对手、3 条血条。
 ## 跑法：godot --headless --path . tests/test_dev_group_battle.tscn
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
@@ -15,7 +15,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-	main._on_dev_group_battle_pressed()
+	main._on_group_battle_pressed()
 	await get_tree().process_frame
 	await get_tree().process_frame
 

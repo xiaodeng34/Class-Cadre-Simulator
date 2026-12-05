@@ -31,7 +31,7 @@ extends Control
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.gui_input.connect(_on_dim_input)
-	close_btn.pressed.connect(queue_free)
+	close_btn.pressed.connect(_close_overlay)
 	tabs.set_tab_title(0, "流水")
 	tabs.set_tab_title(1, "投资")
 	for i in invest_rows.size():
@@ -168,4 +168,14 @@ func _signed(value: float) -> String:
 
 func _on_dim_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
+		_close_overlay()
+
+
+## 关掉整个面板。脚本挂在 CanvasLayer 下面的 Root 上，直接 queue_free() 只会删掉 Root，
+## 空的 CanvasLayer 还留在主场景里：主场景以为面板还开着，之后按钮就点不动了。
+func _close_overlay() -> void:
+	var scene_root: Node = get_parent()
+	if scene_root is CanvasLayer:
+		scene_root.queue_free()
+	else:
 		queue_free()

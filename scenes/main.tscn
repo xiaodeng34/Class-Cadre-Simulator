@@ -147,40 +147,32 @@ theme_override_font_sizes/font_size = 40
 disabled = true
 text = "金融"
 
-[node name="DevContral" type="Control" parent="." unique_id=864753666]
-anchors_preset = 0
-offset_top = 176.0
-offset_right = 576.0
-offset_bottom = 723.0
-mouse_filter = 2
+[node name="BattleBtn" type="Button" parent="BottomContainer/BottomBar" unique_id=911976647]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 40
+text = "对决"
 
-[node name="Label" type="Label" parent="DevContral" unique_id=90518794]
+[node name="BattleMenu" type="PanelContainer" parent="." unique_id=911976648]
+visible = false
 layout_mode = 0
-offset_left = 131.0
-offset_top = 72.0
-offset_right = 451.0
-offset_bottom = 160.0
-theme_override_font_sizes/font_size = 64
-text = "开发者模式"
+offset_right = 240.0
+offset_bottom = 132.0
 
-[node name="RestartBtn" type="Button" parent="DevContral" unique_id=389484872]
-custom_maximum_size = Vector2(250, -1)
-layout_mode = 0
-offset_left = 208.0
-offset_top = 160.0
-offset_right = 360.0
-offset_bottom = 218.0
-size_flags_horizontal = 3
-theme_type_variation = &"DangerButton"
-theme_override_font_sizes/font_size = 36
-text = "重新开始"
+[node name="List" type="VBoxContainer" parent="BattleMenu" unique_id=911976649]
+layout_mode = 2
+theme_override_constants/separation = 8
 
-[node name="Label2" type="Label" parent="DevContral" unique_id=1172461272]
-layout_mode = 0
-offset_left = 144.0
-offset_top = 232.0
-offset_right = 432.0
-offset_bottom = 255.0
-theme_override_colors/font_color = Color(0.776471, 0.32549, 0.32549, 1)
-text = "此操作会清空存档，请谨慎使用"
-horizontal_alignment = 1
+[node name="PracticeBtn" type="Button" parent="BattleMenu/List" unique_id=911976650]
+custom_minimum_size = Vector2(224, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "练习对决"
+
+[node name="GroupBtn" type="Button" parent="BattleMenu/List" unique_id=911976651]
+custom_minimum_size = Vector2(224, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "群战练习"
+

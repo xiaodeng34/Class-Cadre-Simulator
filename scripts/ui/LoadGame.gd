@@ -15,6 +15,12 @@ const ROW_SCENE := preload("res://scenes/SaveSlotRow.tscn")
 @onready var slot_list: VBoxContainer = $SafeLayout/Card/Body/ListScroll/SlotList
 @onready var empty_label: Label = $SafeLayout/Card/Body/EmptyLabel
 @onready var select_btn: Button = $SafeLayout/Card/Body/SelectBtn
+## 「从存档码加载游戏」：在选择此存档下面，点了弹出存档码输入框
+@onready var from_code_btn: Button = $SafeLayout/Card/Body/FromCodeBtn
+@onready var code_layer: Control = $CodeLayer
+@onready var code_edit: LineEdit = $CodeLayer/Card/Body/CodeEdit
+@onready var code_cancel_btn: Button = $CodeLayer/Card/Body/Buttons/CodeCancelBtn
+@onready var code_confirm_btn: Button = $CodeLayer/Card/Body/Buttons/CodeConfirmBtn
 @onready var confirm_layer: Control = $ConfirmLayer
 @onready var confirm_text: Label = $ConfirmLayer/Card/Body/Message
 @onready var confirm_cancel_btn: Button = $ConfirmLayer/Card/Body/Buttons/CancelBtn
@@ -33,6 +39,10 @@ func _ready() -> void:
 	select_btn.pressed.connect(_on_select_pressed)
 	confirm_cancel_btn.pressed.connect(_hide_confirm)
 	confirm_delete_btn.pressed.connect(_on_confirm_delete)
+	from_code_btn.pressed.connect(_show_code_input)
+	code_cancel_btn.pressed.connect(_hide_code_input)
+	code_confirm_btn.pressed.connect(_on_code_confirm)
+	code_layer.hide()
 	confirm_layer.hide()
 	_refresh()
 
@@ -92,6 +102,29 @@ func _on_confirm_delete() -> void:
 		return
 	SaveManager.delete_save(target)
 	_refresh()
+
+#endregion
+
+
+#region 存档码
+################################################################################
+
+## 「从存档码加载游戏」：弹出输入框，让玩家粘贴/输入存档码
+func _show_code_input() -> void:
+	code_edit.text = ""
+	code_layer.show()
+	code_edit.grab_focus()
+
+
+func _hide_code_input() -> void:
+	code_layer.hide()
+
+
+## 确定：目前只负责收起输入框。存档码的解析与真正载入是下一步的事。
+func _on_code_confirm() -> void:
+	var code: String = code_edit.text.strip_edges()
+	print("[LoadGame] 输入了存档码：%s" % code)
+	_hide_code_input()
 
 #endregion
 

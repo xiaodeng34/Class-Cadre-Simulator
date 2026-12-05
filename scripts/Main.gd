@@ -20,6 +20,8 @@ const CLASSMATES_SCENE := preload("res://scenes/Classmates.tscn")
 const CAPITALIST_SCENE := preload("res://scenes/Capitalist.tscn")
 ## 金融面板：班费 / 零食余额 + 近三天流水
 const FINANCE_SCENE := preload("res://scenes/Finance.tscn")
+## 暂停菜单（ESC 打开，打开时整局暂停）
+const PAUSE_SCENE := preload("res://scenes/PauseMenu.tscn")
 ## 数值 key -> 飘字里显示的中文名
 const STAT_DISPLAY_NAMES := {
 	"classmate_favor": "同学好感",
@@ -42,14 +44,15 @@ const STAT_DISPLAY_NAMES := {
 @onready var classmates_btn: Button = $BottomContainer/BottomBar/ClassmatesBtn
 ## 「同学录」旁边的「金融」按钮：和资本家交互过一次才解锁
 @onready var finance_btn: Button = $BottomContainer/BottomBar/FinanceBtn
+## 「金融」旁边的「对决」按钮：点开往上的小菜单（练习对决 / 群战练习）
+@onready var battle_btn: Button = $BottomContainer/BottomBar/BattleBtn
+## 对决按钮上方展开的菜单（默认收起）
+@onready var battle_menu: PanelContainer = $BattleMenu
+@onready var practice_battle_btn: Button = $BattleMenu/List/PracticeBtn
+@onready var group_battle_btn: Button = $BattleMenu/List/GroupBtn
 ## 大厅（教室）场景实例，负责把同学摆到教室里
 @onready var lobby: Node2D = $Lobby
-## 「重新开始」按钮现在放在 DevContral（开发者模式面板）里。
-## 用 find_child 按名字找，之后在场景里挪位置/换父节点都不会断。
-@onready var restart_btn: Button = find_child("RestartBtn", true, false)
-## 开发者模式面板：默认隐藏，点 HUD 左上角的「菜单」按钮才显示
-@onready var dev_panel: Control = $DevContral
-## HUD 左上角的「菜单」按钮
+## HUD 左上角的「菜单」按钮：点它也能打开暂停菜单
 @onready var menu_btn: Button = $HUDContainer/HUD/Button
 
 ## 当前事件的选项数组（来自 events.json 的 options）
@@ -71,6 +74,8 @@ var _classmates: Node = null
 ## 当前打开的资本家面板 / 金融面板（scene 根都是 CanvasLayer）
 var _capitalist: Node = null
 var _finance: Node = null
+## 当前打开的暂停菜单（null = 没暂停）
+var _pause_menu: Node = null
 
 
 func _ready() -> void:
@@ -78,14 +83,12 @@ func _ready() -> void:
 	profile_btn.pressed.connect(_on_profile_pressed)
 	classmates_btn.pressed.connect(_on_classmates_pressed)
 	finance_btn.pressed.connect(_on_finance_pressed)
-	if restart_btn != null:
-		restart_btn.pressed.connect(_on_restart_pressed)
-	else:
-		push_warning("[Main] 场景里找不到名为 RestartBtn 的按钮，「重新开始」不可用")
-	# 开发者菜单默认收起，点「菜单」按钮切换显示
-	dev_panel.hide()
-	menu_btn.pressed.connect(_on_menu_pressed)
-	_create_dev_battle_button()
+	battle_btn.pressed.connect(_on_battle_menu_pressed)
+	menu_btn.pressed.connect(open_pause_menu)
+	practice_battle_btn.pressed.connect(_on_practice_battle_pressed)
+	group_battle_btn.pressed.connect(_on_group_battle_pressed)
+	# 对决菜单默认收起
+	battle_menu.hide()
 	_create_stat_float_layer()
 	# 选项结算后数值有变化 -> 屏幕上飘出「同学好感 +15」
 	EventManager.stat_changed.connect(_on_stat_changed)
@@ -135,7 +138,7 @@ func _play_current_event() -> void:
 		_in_event = false
 		_options = []
 		GameState.current_event_data = {}
-		lobby.interaction_enabled = true
+		_sync_lobby_interaction()
 		_show_idle_tip(TIP_NO_EVENT)
 		print("[Main] 当前时段没有排期事件")
 		return
@@ -145,7 +148,7 @@ func _play_current_event() -> void:
 	_chosen_index = -1
 	_in_event = true
 	# 对话进行中：点屏幕是推进剧情，不要同时当成点了同学
-	lobby.interaction_enabled = false
+	_sync_lobby_interaction()
 	tips_label.hide()
 
 	Dialogic.start(_build_timeline(event_data))
@@ -232,7 +235,7 @@ func _on_timeline_ended() -> void:
 	_in_event = false
 	GameState.current_event_data = {}
 	# 回到空闲态：教室里又可以点同学了
-	lobby.interaction_enabled = true
+	_sync_lobby_interaction()
 
 	_refresh_hud()
 	# 选项里带 "battle" 就进入立场对决（对决结束后玩家再点「跳过空余时间」）
@@ -294,6 +297,35 @@ func _gain_level(amount: float) -> void:
 #endregion
 
 
+#region 暂停菜单
+################################################################################
+
+## ESC 打开暂停菜单。用 _process 轮询而不是 _input：Dialogic 的点击/按键接收器
+## 会先把事件吃掉，_input 有时收不到。
+func _process(_delta: float) -> void:
+	if _pause_menu == null and Input.is_action_just_pressed("ui_cancel"):
+		open_pause_menu()
+
+
+func open_pause_menu() -> void:
+	if _pause_menu != null and is_instance_valid(_pause_menu):
+		return
+	_pause_menu = PAUSE_SCENE.instantiate()
+	add_child(_pause_menu)
+	_pause_menu.tree_exited.connect(_on_pause_menu_closed)
+	# 暂停整局：暂停菜单自己设了 process_mode = ALWAYS，暂停时照样能点
+	get_tree().paused = true
+
+
+func _on_pause_menu_closed() -> void:
+	_pause_menu = null
+	# 面板自己会解除暂停；这里再兜一层，防止场景残留把游戏卡在暂停态
+	if is_inside_tree():
+		get_tree().paused = false
+
+#endregion
+
+
 #region 个人主页
 ################################################################################
 
@@ -306,10 +338,29 @@ func _on_profile_pressed() -> void:
 	_profile = PROFILE_SCENE.instantiate()
 	add_child(_profile)
 	_profile.tree_exited.connect(_on_profile_closed)
+	_sync_lobby_interaction()
 
 
 func _on_profile_closed() -> void:
 	_profile = null
+	_sync_lobby_interaction()
+
+
+## 大厅能不能点同学：事件对话中、立场对决中、或者有覆盖层开着时都不行。
+## 覆盖层（个人主页 / 同学录 / 金融 / 资本家）开着的时候，玩家的点击是在点面板，
+## 不能顺手把大厅里的资本家也点了（面板底下悄悄开一个，玩家看起来就是「点了没反应」）。
+func _sync_lobby_interaction() -> void:
+	# 场景正在拆掉（比如重新开始 / 退出）时别再碰已经释放的大厅
+	if not is_instance_valid(lobby):
+		return
+	lobby.interaction_enabled = not (_in_event or GameState.battle_active or _has_overlay())
+
+
+func _has_overlay() -> bool:
+	return (_profile != null and is_instance_valid(_profile)) \
+			or (_classmates != null and is_instance_valid(_classmates)) \
+			or (_finance != null and is_instance_valid(_finance)) \
+			or (_capitalist != null and is_instance_valid(_capitalist))
 
 #endregion
 
@@ -326,10 +377,12 @@ func _on_classmates_pressed() -> void:
 	_classmates = CLASSMATES_SCENE.instantiate()
 	add_child(_classmates)
 	_classmates.tree_exited.connect(_on_classmates_closed)
+	_sync_lobby_interaction()
 
 
 func _on_classmates_closed() -> void:
 	_classmates = null
+	_sync_lobby_interaction()
 
 #endregion
 
@@ -352,11 +405,13 @@ func _on_capitalist_interaction(_data: Dictionary) -> void:
 	add_child(_capitalist)
 	_capitalist.tree_exited.connect(_on_capitalist_closed)
 	_refresh_finance_btn()
+	_sync_lobby_interaction()
 
 
 func _on_capitalist_closed() -> void:
 	_capitalist = null
 	_refresh_finance_btn()
+	_sync_lobby_interaction()
 
 
 ## 底部「金融」按钮：没和资本家交互过时是禁用的（这里再兜一层，防代码直接调）
@@ -376,10 +431,12 @@ func _on_finance_pressed() -> void:
 	_finance = FINANCE_SCENE.instantiate()
 	add_child(_finance)
 	_finance.tree_exited.connect(_on_finance_closed)
+	_sync_lobby_interaction()
 
 
 func _on_finance_closed() -> void:
 	_finance = null
+	_sync_lobby_interaction()
 
 
 ## 「金融」按钮的可用状态：既要职位到组长以上，又要和资本家交互过
@@ -422,7 +479,7 @@ func start_battle(config: Dictionary = {}) -> void:
 	# 玩家点「收场」、战斗节点被释放后再继续主流程（放事件 / 排下一场）
 	_battle.tree_exited.connect(_on_battle_tree_exited)
 	# 对决期间不让点同学、不让推进时段
-	lobby.interaction_enabled = false
+	_sync_lobby_interaction()
 	next_btn.disabled = true
 	tips_label.hide()
 	_battle.start(config)
@@ -517,7 +574,7 @@ func _on_battle_tree_exited() -> void:
 		return
 	_battle = null
 	GameState.battle_active = false
-	lobby.interaction_enabled = true
+	_sync_lobby_interaction()
 	next_btn.disabled = false
 	_refresh_hud()
 
@@ -545,8 +602,23 @@ func _try_start_pending_battle(followup_event: bool) -> bool:
 	return true
 
 
-## 开发者面板里的「练习对决」按钮：用来单独测试战斗，不用等事件
-func _on_dev_battle_pressed() -> void:
+## 「对决」按钮：在它上方展开 / 收起练习菜单
+func _on_battle_menu_pressed() -> void:
+	if battle_menu.visible:
+		battle_menu.hide()
+		return
+	battle_menu.show()
+	# 先把菜单摆到按钮右边对齐、按钮上沿之上（菜单是往上的）
+	battle_menu.size = battle_menu.get_combined_minimum_size()
+	var menu_pos := Vector2(
+		battle_btn.global_position.x + battle_btn.size.x - battle_menu.size.x,
+		battle_btn.global_position.y - battle_menu.size.y - 8.0)
+	battle_menu.global_position = menu_pos
+
+
+## 菜单里的「练习对决」：随机拉一个职位的对手打一场
+func _on_practice_battle_pressed() -> void:
+	battle_menu.hide()
 	var jobs := ["纪律委员", "学习委员", "语文组长", "大班长", "平民"]
 	var job: String = jobs.pick_random()
 	start_battle(_build_battle_config({
@@ -556,39 +628,15 @@ func _on_dev_battle_pressed() -> void:
 	}))
 
 
-## 开发者面板里的「群战练习」按钮：三打一，用来试多人同时战斗
-func _on_dev_group_battle_pressed() -> void:
+## 菜单里的「群战练习」：三打一，用来试多人同时战斗
+func _on_group_battle_pressed() -> void:
+	battle_menu.hide()
 	start_battle(_build_battle_config({
 		"title": "群战练习",
 		"enemy_jobs": ["纪律委员", "学习委员", "大班长"],
 		"enemy_hp": 4.0,
 		"flavor": "三个人堵在门口，摆明了今天不让你走。",
 	}))
-
-
-## 在开发者面板里补测试战斗用的按钮（挂在重新开始按钮下面）
-func _create_dev_battle_button() -> void:
-	if dev_panel == null:
-		return
-	var btn := Button.new()
-	btn.name = "BattleBtn"
-	btn.text = "练习对决"
-	btn.theme_type_variation = &"SecondaryButton"
-	btn.add_theme_font_size_override("font_size", 32)
-	btn.position = Vector2(208, 280)
-	btn.size = Vector2(260, 58)
-	btn.pressed.connect(_on_dev_battle_pressed)
-	dev_panel.add_child(btn)
-
-	var group_btn := Button.new()
-	group_btn.name = "GroupBattleBtn"
-	group_btn.text = "群战练习"
-	group_btn.theme_type_variation = &"SecondaryButton"
-	group_btn.add_theme_font_size_override("font_size", 32)
-	group_btn.position = Vector2(208, 348)
-	group_btn.size = Vector2(260, 58)
-	group_btn.pressed.connect(_on_dev_group_battle_pressed)
-	dev_panel.add_child(group_btn)
 
 #endregion
 
@@ -610,22 +658,6 @@ func _on_next_pressed() -> void:
 	if _try_start_pending_battle(true):
 		return
 	_play_current_event()
-
-
-## 切换开发者模式面板的显示
-func _on_menu_pressed() -> void:
-	dev_panel.visible = not dev_panel.visible
-
-
-## 清档重开
-func _on_restart_pressed() -> void:
-	if _in_event or GameState.battle_active:
-		_show_idle_tip("事件进行中，请先播完再重新开始")
-		tips_label.show()
-		return
-	SaveManager.delete_save()
-	SaveManager.reset_to_defaults()
-	get_tree().reload_current_scene()
 
 
 func _refresh_hud() -> void:

@@ -1,11 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://okbeaeuum5ja"]
 
-[ext_resource type="Script" path="res://scripts/ui/Finance.gd" id="1_finance"]
+[ext_resource type="Script" uid="uid://hdgj3i6fh36n" path="res://scripts/ui/Finance.gd" id="1_finance"]
 
-[node name="Finance" type="CanvasLayer"]
+[node name="Finance" type="CanvasLayer" unique_id=1332175419]
 layer = 100
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=1171559417]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,7 +14,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_finance")
 
-[node name="Dim" type="ColorRect" parent="Root"]
+[node name="Dim" type="ColorRect" parent="Root" unique_id=115915403]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,7 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0784314, 0.0862745, 0.105882, 0.552941)
 
-[node name="Card" type="Panel" parent="Root"]
+[node name="Card" type="Panel" parent="Root" unique_id=961919044]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -37,7 +37,7 @@ offset_bottom = 410.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Title" type="Label" parent="Root/Card"]
+[node name="Title" type="Label" parent="Root/Card" unique_id=1627161551]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 16.0
@@ -48,7 +48,7 @@ text = "金融"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RateLabel" type="Label" parent="Root/Card"]
+[node name="RateLabel" type="Label" parent="Root/Card" unique_id=920946686]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 82.0
@@ -60,7 +60,7 @@ text = "班费 ｜ 零食    兑换比 1 班费 = 2 零食"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BanfeiLabel" type="Label" parent="Root/Card"]
+[node name="BanfeiLabel" type="Label" parent="Root/Card" unique_id=104320266]
 layout_mode = 0
 offset_left = 60.0
 offset_top = 136.0
@@ -70,7 +70,7 @@ theme_override_font_sizes/font_size = 40
 text = "班费 0"
 vertical_alignment = 1
 
-[node name="SnackLabel" type="Label" parent="Root/Card"]
+[node name="SnackLabel" type="Label" parent="Root/Card" unique_id=585804006]
 layout_mode = 0
 offset_left = 740.0
 offset_top = 136.0
@@ -80,248 +80,264 @@ theme_override_font_sizes/font_size = 40
 text = "零食 0"
 vertical_alignment = 1
 
-[node name="Tabs" type="TabContainer" parent="Root/Card"]
+[node name="Tabs" type="TabContainer" parent="Root/Card" unique_id=1847256625]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 212.0
 offset_right = 1360.0
 offset_bottom = 708.0
 theme_override_font_sizes/font_size = 26
+current_tab = 0
 
-[node name="Flow" type="ScrollContainer" parent="Root/Card/Tabs"]
+[node name="Flow" type="ScrollContainer" parent="Root/Card/Tabs" unique_id=1787046118]
 layout_mode = 2
 horizontal_scroll_mode = 0
+metadata/_tab_index = 0
 
-[node name="List" type="VBoxContainer" parent="Root/Card/Tabs/Flow"]
+[node name="List" type="VBoxContainer" parent="Root/Card/Tabs/Flow" unique_id=1547579877]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Day1" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List"]
+[node name="Day1" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List" unique_id=490289299]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day1"]
+[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day1" unique_id=360752759]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "第 1 周 · 第 1 天"
 
-[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day1"]
+[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day1" unique_id=2132821651]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows"]
+[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows" unique_id=702166669]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "·"
 
-[node name="Day2" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List"]
+[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows" unique_id=1107604975]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows" unique_id=11096330]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows" unique_id=2076918627]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day1/Rows" unique_id=805157355]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Day2" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List" unique_id=1883634018]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day2"]
+[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day2" unique_id=337598639]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "第 1 周 · 第 1 天"
 
-[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day2"]
+[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day2" unique_id=1129273895]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows"]
+[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows" unique_id=1889524874]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "·"
 
-[node name="Day3" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List"]
+[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows" unique_id=1787642149]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows" unique_id=558533906]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows" unique_id=1144077892]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day2/Rows" unique_id=1031392235]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Day3" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List" unique_id=1516970416]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day3"]
+[node name="Header" type="Label" parent="Root/Card/Tabs/Flow/List/Day3" unique_id=232271227]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "第 1 周 · 第 1 天"
 
-[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day3"]
+[node name="Rows" type="VBoxContainer" parent="Root/Card/Tabs/Flow/List/Day3" unique_id=1802227911]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "·"
-[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows"]
+[node name="Row1" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows" unique_id=2062668008]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "·"
 
-[node name="Invest" type="VBoxContainer" parent="Root/Card/Tabs"]
+[node name="Row2" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows" unique_id=1612315332]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row3" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows" unique_id=1863513341]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row4" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows" unique_id=548882001]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Row5" type="Label" parent="Root/Card/Tabs/Flow/List/Day3/Rows" unique_id=1655461218]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "·"
+
+[node name="Invest" type="VBoxContainer" parent="Root/Card/Tabs" unique_id=1723902927]
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
+metadata/_tab_index = 1
 
-[node name="Header" type="Label" parent="Root/Card/Tabs/Invest"]
+[node name="Header" type="Label" parent="Root/Card/Tabs/Invest" unique_id=2128359501]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "进行中的投资（每天按回报率波动价格）"
 
-[node name="Empty" type="Label" parent="Root/Card/Tabs/Invest"]
+[node name="Empty" type="Label" parent="Root/Card/Tabs/Invest" unique_id=504461192]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.286275, 0.313725, 0.360784, 1)
 theme_override_font_sizes/font_size = 24
 text = "现在没有投资。课间去找资本家谈谈。"
 
-[node name="List" type="VBoxContainer" parent="Root/Card/Tabs/Invest"]
+[node name="List" type="VBoxContainer" parent="Root/Card/Tabs/Invest" unique_id=53618262]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Row1" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List"]
+[node name="Row1" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List" unique_id=1135874358]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row1"]
+[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row1" unique_id=333690840]
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 text = "本金 5 ｜ 回报率 20%/天 ｜ 已投 1 天"
 
-[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row1"]
+[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row1" unique_id=1950033510]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "现值 5 零食"
 vertical_alignment = 1
 
-[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row1"]
+[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row1" unique_id=1162339965]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 24
 text = "卖出"
 
-[node name="Row2" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List"]
+[node name="Row2" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List" unique_id=1942633569]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row2"]
+[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row2" unique_id=1628539695]
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 text = "本金 5 ｜ 回报率 20%/天 ｜ 已投 1 天"
 
-[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row2"]
+[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row2" unique_id=1272872735]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "现值 5 零食"
 vertical_alignment = 1
 
-[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row2"]
+[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row2" unique_id=499187109]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 24
 text = "卖出"
 
-[node name="Row3" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List"]
+[node name="Row3" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List" unique_id=515775498]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row3"]
+[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row3" unique_id=1972471686]
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 text = "本金 5 ｜ 回报率 20%/天 ｜ 已投 1 天"
 
-[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row3"]
+[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row3" unique_id=350754133]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "现值 5 零食"
 vertical_alignment = 1
 
-[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row3"]
+[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row3" unique_id=122522041]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 24
 text = "卖出"
 
-[node name="Row4" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List"]
+[node name="Row4" type="HBoxContainer" parent="Root/Card/Tabs/Invest/List" unique_id=1241985208]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row4"]
+[node name="Info" type="Label" parent="Root/Card/Tabs/Invest/List/Row4" unique_id=1224669892]
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 text = "本金 5 ｜ 回报率 20%/天 ｜ 已投 1 天"
 
-[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row4"]
+[node name="ValueLabel" type="Label" parent="Root/Card/Tabs/Invest/List/Row4" unique_id=123734614]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "现值 5 零食"
 vertical_alignment = 1
 
-[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row4"]
+[node name="SellBtn" type="Button" parent="Root/Card/Tabs/Invest/List/Row4" unique_id=1398126532]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 24
 text = "卖出"
 
-[node name="CloseBtn" type="Button" parent="Root/Card"]
+[node name="CloseBtn" type="Button" parent="Root/Card" unique_id=1801687369]
 layout_mode = 0
 offset_left = 1080.0
 offset_top = 724.0

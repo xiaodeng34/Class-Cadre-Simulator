@@ -113,17 +113,32 @@ func _check_main_entry() -> void:
 		return
 	print("[classmates] 入口按钮存在：", btn.text)
 
+	# 单击就要打开（0.5.2 起「同学录」「金融」都是单击打开）
 	btn.pressed.emit()
 	await get_tree().process_frame
-	var overlay = null
-	for child in main.get_children():
-		if child.scene_file_path == "res://scenes/Classmates.tscn":
-			overlay = child
+	var overlay = _find_overlay(main)
 	if overlay == null:
-		_fail("点了「同学录」但没打开覆盖层")
+		_fail("单击「同学录」没打开覆盖层")
 	else:
 		print("[classmates] 覆盖层打开成功：", overlay.get_node("Root/Card/SummaryLabel").text)
-		overlay.queue_free()
+		# 用面板自己的关闭按钮关掉：必须把整个 CanvasLayer 一起删，否则主场景的
+		# _classmates 永远是「还开着」，之后按钮就点不动了
+		var close_btn: Button = overlay.get_node("Root/Card/CloseBtn")
+		close_btn.pressed.emit()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if main.get("_classmates") != null:
+			_fail("关闭「同学录」后主场景仍以为它开着（残留空 CanvasLayer）")
+		else:
+			print("[classmates] 关闭后覆盖层引用已清空")
+
+
+## 主界面挂着的同学录覆盖层（没开时返回 null）
+func _find_overlay(main: Node) -> Node:
+	for child in main.get_children():
+		if child.scene_file_path == "res://scenes/Classmates.tscn":
+			return child
+	return null
 
 
 func _count_nodes(node: Node) -> int:

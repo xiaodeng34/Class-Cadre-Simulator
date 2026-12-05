@@ -124,6 +124,83 @@ theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 30
 text = "选择此存档"
 
+[node name="FromCodeBtn" type="Button" parent="SafeLayout/Card/Body"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "从存档码加载游戏"
+
+[node name="CodeLayer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Scrim" type="ColorRect" parent="CodeLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0431373, 0.0509802, 0.0705882, 0.6)
+
+[node name="Card" type="PanelContainer" parent="CodeLayer"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -170.0
+offset_right = 420.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Body" type="VBoxContainer" parent="CodeLayer/Card"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="CodeLayer/Card/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 32
+text = "输入存档码"
+horizontal_alignment = 1
+
+[node name="CodeEdit" type="LineEdit" parent="CodeLayer/Card/Body"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+placeholder_text = "把存档码粘贴到这里"
+alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="CodeLayer/Card/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="CodeCancelBtn" type="Button" parent="CodeLayer/Card/Body/Buttons"]
+custom_minimum_size = Vector2(200, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 28
+text = "取消"
+
+[node name="CodeConfirmBtn" type="Button" parent="CodeLayer/Card/Body/Buttons"]
+custom_minimum_size = Vector2(200, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 28
+text = "确定"
+
 [node name="ConfirmLayer" type="Control" parent="."]
 visible = false
 layout_mode = 1

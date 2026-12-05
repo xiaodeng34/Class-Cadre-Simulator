@@ -42,11 +42,12 @@ window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dialogic/plugin.cfg")
+enabled=PackedStringArray("res://addons/dialogic/plugin.cfg", "res://addons/minimize_html_build/plugin.cfg")
 
 [gui]
 
 theme/custom="res://assets/theme/main_theme.tres"
+theme/custom_font="uid://j88khie2umvv"
 
 [input]
 

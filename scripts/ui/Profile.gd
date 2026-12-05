@@ -59,10 +59,20 @@ func _set_row(bar: ProgressBar, value_label: Label, value) -> void:
 
 
 func _on_close_pressed() -> void:
-	queue_free()
+	_close_overlay()
 
 
 ## 点遮罩（卡片外的暗色区域）也关闭
 func _on_dim_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
+		_close_overlay()
+
+
+## 关掉整个覆盖层。脚本挂在 CanvasLayer 下面的 Root 上，直接 queue_free() 只会删掉 Root，
+## 空的 CanvasLayer 还留在主场景里：主场景以为还开着，之后按钮就点不动了。
+func _close_overlay() -> void:
+	var scene_root: Node = get_parent()
+	if scene_root is CanvasLayer:
+		scene_root.queue_free()
+	else:
 		queue_free()
