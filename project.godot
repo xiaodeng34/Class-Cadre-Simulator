@@ -24,6 +24,7 @@ EventManager="*uid://bbnrxihk01e07"
 Dialogic="*uid://ds2q0uclmolvu"
 SaveManager="*res://scripts/autoload/SaveManager.gd"
 McpInteractionServer="*res://autoload/mcp_interaction_server.gd"
+BuildaClient="*res://scripts/BuildaClient.gd"
 
 [dialogic]
 

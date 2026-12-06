@@ -37,20 +37,23 @@ func _ready() -> void:
 	_check(invite_box.visible == bool(invite.get("enabled", false)),
 			"邀请码开启状态与配置一致（visible=%s）" % str(invite_box.visible))
 
-	# ---------- 3. 邀请码校验 ----------
-	var good: String = str(codes[0])
-	_check(splash.verify_code(good), "正确邀请码放行：%s" % good)
-	_check(splash.verify_code("  " + good.to_lower() + " "), "邀请码忽略首尾空白和大小写")
-	_check(not splash.verify_code("THIS-IS-WRONG"), "错误邀请码被拒绝")
-	_check(not splash.verify_code(""), "空邀请码被拒绝")
+	# ---------- 3. 邀请码校验（关掉邀请码时没有校验，跳过） ----------
+	if bool(invite.get("enabled", false)):
+		var good: String = str(codes[0])
+		_check(splash.verify_code(good), "正确邀请码放行：%s" % good)
+		_check(splash.verify_code("  " + good.to_lower() + " "), "邀请码忽略首尾空白和大小写")
+		_check(not splash.verify_code("THIS-IS-WRONG"), "错误邀请码被拒绝")
+		_check(not splash.verify_code(""), "空邀请码被拒绝")
 
-	# ---------- 4. 错误提示 ----------
-	var code_edit: LineEdit = splash.get_node("CenterWrap/Card/Body/InviteBox/CodeEdit")
-	var error_label: Label = splash.get_node("CenterWrap/Card/Body/InviteBox/ErrorLabel")
-	code_edit.text = "THIS-IS-WRONG"
-	splash._on_enter_pressed()
-	_check(error_label.visible and not error_label.text.is_empty(), "输错邀请码后显示错误提示")
-	_check(code_edit.text.is_empty(), "输错后清空输入框")
+		# ---------- 4. 错误提示 ----------
+		var code_edit: LineEdit = splash.get_node("CenterWrap/Card/Body/InviteBox/CodeEdit")
+		var error_label: Label = splash.get_node("CenterWrap/Card/Body/InviteBox/ErrorLabel")
+		code_edit.text = "THIS-IS-WRONG"
+		splash._on_enter_pressed()
+		_check(error_label.visible and not error_label.text.is_empty(), "输错邀请码后显示错误提示")
+		_check(code_edit.text.is_empty(), "输错后清空输入框")
+	else:
+		print("  [SKIP] 邀请码已关闭，跳过校验相关检查")
 
 	splash.queue_free()
 	await get_tree().process_frame

@@ -43,6 +43,11 @@ static func is_local_debugger(args, debugger_flag: String = "") -> bool:
 func _ready() -> void:
 	# Ensure MCP server keeps processing even when game is paused
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# 发布版 / 网页版没有也不需要这个 TCP 交互服务器：
+	# Web 端根本开不了 TCP 监听，exported 桌面版也不该让外部进程能连进来。
+	# 只在编辑器里跑（本地开发调试）时才启动监听。
+	if not OS.has_feature("editor"):
+		return
 	_init_key_map()
 	# Detect the local debugger from the process command line. Godot accepts
 	# both the short and the long form; either one enables the debugger.

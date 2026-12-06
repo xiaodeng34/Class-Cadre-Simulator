@@ -1,6 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://ojpgmgusqcyi"]
 
-[ext_resource type="Script" path="res://scripts/ui/Splash.gd" id="1_splash"]
+[ext_resource type="Script" uid="uid://b1rcur2kbcmuf" path="res://scripts/ui/Splash.gd" id="1_splash"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_edit"]
 content_margin_left = 18.0
@@ -34,7 +34,7 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="Splash" type="Control"]
+[node name="Splash" type="Control" unique_id=2142881439]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,7 +43,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_splash")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1900724281]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,7 +52,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0431373, 0.0509804, 0.0705882, 1)
 
-[node name="CenterWrap" type="CenterContainer" parent="."]
+[node name="CenterWrap" type="CenterContainer" parent="." unique_id=1704707191]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -60,71 +60,78 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Card" type="PanelContainer" parent="CenterWrap"]
+[node name="Card" type="PanelContainer" parent="CenterWrap" unique_id=1403832256]
 custom_minimum_size = Vector2(840, 0)
 layout_mode = 2
 
-[node name="Body" type="VBoxContainer" parent="CenterWrap/Card"]
+[node name="Body" type="VBoxContainer" parent="CenterWrap/Card" unique_id=1564878503]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="Title" type="Label" parent="CenterWrap/Card/Body"]
+[node name="Title" type="Label" parent="CenterWrap/Card/Body" unique_id=1883382193]
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
-text = "班级干部模拟器"
+text = "班干部模拟器"
 horizontal_alignment = 1
 
-[node name="MadeBy" type="Label" parent="CenterWrap/Card/Body"]
+[node name="MadeBy" type="Label" parent="CenterWrap/Card/Body" unique_id=1012816516]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
 theme_override_font_sizes/font_size = 34
 text = "Made by Deng1234"
 horizontal_alignment = 1
 
-[node name="MadeWith" type="Label" parent="CenterWrap/Card/Body"]
+[node name="MadeWith" type="Label" parent="CenterWrap/Card/Body" unique_id=915865959]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.372549, 0.4, 0.447059, 1)
 theme_override_font_sizes/font_size = 34
 text = "Made with Godot"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="CenterWrap/Card/Body"]
+[node name="Spacer" type="Control" parent="CenterWrap/Card/Body" unique_id=204941930]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 
-[node name="InviteBox" type="VBoxContainer" parent="CenterWrap/Card/Body"]
+[node name="InviteBox" type="VBoxContainer" parent="CenterWrap/Card/Body" unique_id=1297538540]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="InviteLabel" type="Label" parent="CenterWrap/Card/Body/InviteBox"]
+[node name="InviteLabel" type="Label" parent="CenterWrap/Card/Body/InviteBox" unique_id=417972114]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "请输入邀请码"
 horizontal_alignment = 1
 
-[node name="CodeEdit" type="LineEdit" parent="CenterWrap/Card/Body/InviteBox"]
+[node name="CodeEdit" type="LineEdit" parent="CenterWrap/Card/Body/InviteBox" unique_id=1018959740]
 custom_minimum_size = Vector2(420, 72)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/caret_color = Color(0.137255, 0.14902, 0.176471, 1)
 theme_override_colors/font_color = Color(0.137255, 0.14902, 0.176471, 1)
-theme_override_colors/font_placeholder_color = Color(0.603922, 0.627451, 0.662745, 1)
 theme_override_colors/font_uneditable_color = Color(0.603922, 0.627451, 0.662745, 1)
+theme_override_colors/font_placeholder_color = Color(0.603922, 0.627451, 0.662745, 1)
+theme_override_colors/caret_color = Color(0.137255, 0.14902, 0.176471, 1)
 theme_override_font_sizes/font_size = 32
-theme_override_styles/focus = SubResource("StyleBoxFlat_edit_focus")
 theme_override_styles/normal = SubResource("StyleBoxFlat_edit")
 theme_override_styles/read_only = SubResource("StyleBoxFlat_edit")
+theme_override_styles/focus = SubResource("StyleBoxFlat_edit_focus")
 placeholder_text = "邀请码"
 alignment = 1
 
-[node name="ErrorLabel" type="Label" parent="CenterWrap/Card/Body/InviteBox"]
+[node name="PasteBtn" type="Button" parent="CenterWrap/Card/Body/InviteBox" unique_id=933443115]
+custom_minimum_size = Vector2(300, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 28
+text = "粘贴邀请码"
+
+[node name="ErrorLabel" type="Label" parent="CenterWrap/Card/Body/InviteBox" unique_id=606604658]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.776471, 0.32549, 0.32549, 1)
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
-[node name="EnterBtn" type="Button" parent="CenterWrap/Card/Body"]
+[node name="EnterBtn" type="Button" parent="CenterWrap/Card/Body" unique_id=334373092]
 custom_minimum_size = Vector2(280, 72)
 layout_mode = 2
 size_flags_horizontal = 4

@@ -1,3 +1,51 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# ---------------------------------------------------------------
+# Builda 工具链与发布产物（都由 .builda-agent/ 里的 CLI 生成，不进仓库）
+# ---------------------------------------------------------------
+# 本地 CLI、SDK 安装暂存、game.json 绑定信息、publish.env、上传会话等
+.builda-agent/
+# 安装 Builda SDK 时写进项目的接入代码（重装 SDK 会重新生成，不入库）
+/addons/builda/
+/scripts/BuildaClient.gd
+/scripts/BuildaClient.gd.uid
+# 发布清单（每次 publish 都会被 CLI 重写；需要的话单独备份，别走版本管理）
+builda.publish.json
+# Web 构建产物：build/web/ 与打包好的 builda-web.zip
+build/
+# Builda 相关的临时目录（安装 SDK 时的 .sdk-install-* 等）
+.builda-*.tmp/
+.builda-sdk-*/
+# 后续 DLC / 模组内容包（运行时下载或导出时生成的大文件）
+/dlc/
+/downloads/
+*.dlc
+*.dlc.zip
+
+# ---------------------------------------------------------------
+# 本机工具缓存（不属于游戏内容）
+# ---------------------------------------------------------------
+# 知识库/笔记目录
+/VibeKnow/
+# 长期记忆归档（只读档案，不进仓库）
+/长期记忆/
+# 自检/诊断/截图脚本跑出来的临时文件（脚本本身要不要入库另说）
+tests/diag_*
+tests/shot_*
+tests/*.png
+tests/*.jpg
+tools/screen.png
+tools/tmp_*
+# DSH 的游戏预览截图/时间线缓存
+.dsh-game-preview/
+# 导出打包目录（export_presets.cfg 里 ../pack 之外的本地导出也一并挡掉）
+/pack/
+# 系统/编辑器垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.temp
+*.log
