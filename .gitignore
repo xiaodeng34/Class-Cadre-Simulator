@@ -7,6 +7,7 @@
 # ---------------------------------------------------------------
 # 本地 CLI、SDK 安装暂存、game.json 绑定信息、publish.env、上传会话等
 .builda-agent/
+AGENTS.md
 # 安装 Builda SDK 时写进项目的接入代码（重装 SDK 会重新生成，不入库）
 /addons/builda/
 /scripts/BuildaClient.gd
